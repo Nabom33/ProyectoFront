@@ -1,0 +1,17 @@
+.columnas { display: grid; grid-template-columns: 1fr 1.6fr; gap: 1.6rem; align-items: start; }
+.tarjeta:hover { transform: none; }
+.dato { color: var(--texto-suave); margin-top: .5rem; word-break: break-all; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.nueva { width: 100%; justify-content: center; margin-top: 1.5rem; }
+
+.lista { display: grid; gap: 1rem; }
+.cita { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: center; animation: aparecer .4s; }
+.servicios { color: var(--texto-suave); font-size: .88rem; }
+.precio { color: var(--rosa-fuerte); }
+.acciones { display: flex; align-items: center; gap: .8rem; }
+
+.vacio { text-align: center; color: var(--texto-suave); }
+.vacio span { font-size: 3.5rem; display: block; animation: flotar 3s ease-in-out infinite; }
+.vacio .btn { margin-top: 1rem; }
+
+@media (max-width: 800px) { .columnas { grid-template-columns: 1fr; } }

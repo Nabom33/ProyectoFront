@@ -1,0 +1,37 @@
+.servicio { position: relative; display: flex; flex-direction: column; gap: .6rem; height: 100%; }
+.servicio.elegido { outline: 3px solid var(--rosa); }
+
+.icono {
+  width: 64px; height: 64px;
+  display: grid; place-items: center;
+  font-size: 2rem;
+  border-radius: 20px;
+  background: var(--degradado);
+  transition: transform .4s;
+}
+.servicio:hover .icono { transform: rotate(-8deg) scale(1.12); }
+
+.etiqueta {
+  align-self: flex-start;
+  padding: .15rem .8rem;
+  border-radius: 999px;
+  background: var(--lila); color: var(--lila-fuerte);
+  font-size: .75rem; font-weight: 600;
+}
+h3 { font-size: 1.2rem; }
+.descripcion { flex: 1; color: var(--texto-suave); font-size: .92rem; }
+
+.datos { display: flex; justify-content: space-between; align-items: center; }
+.precio { font: 700 1.4rem 'Playfair Display', serif; color: var(--rosa-fuerte); }
+.duracion { font-size: .85rem; color: var(--texto-suave); }
+
+.btn { justify-content: center; }
+
+.corazon {
+  position: absolute; top: 1rem; right: 1rem;
+  border: none; background: none;
+  font-size: 1.4rem; cursor: pointer;
+  transition: transform .2s;
+}
+.corazon:hover { transform: scale(1.25); }
+.corazon.activo { animation: latido .45s; }

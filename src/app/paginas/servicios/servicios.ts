@@ -1,0 +1,14 @@
+import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { TarjetaServicio } from '../../componentes/tarjeta-servicio/tarjeta-servicio';
+import { Catalogo } from '../../servicios/catalogo';
+
+@Component({
+  selector: 'app-servicios',
+  imports: [FormsModule, TarjetaServicio],
+  templateUrl: './servicios.html',
+  styleUrl: './servicios.css',
+})
+export class Servicios {
+  protected readonly catalogo = inject(Catalogo);
+}

@@ -1,0 +1,149 @@
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8rem 5%;
+  background: rgba(251, 188, 213, 0.995);
+  /* (255, 250, 252, 0.8) */
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--rosa-bebe);
+}
+
+.logo {
+  font:
+    700 1.5rem 'Playfair Display',
+    serif;
+}
+.logo em {
+  color: var(--rosa-fuerte);
+  font-style: normal;
+}
+.mapache {
+  display: inline-block;
+  transition: transform 0.4s;
+}
+.logo:hover .mapache {
+  transform: rotate(-20deg) scale(1.2);
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 1.8rem;
+}
+nav a {
+  position: relative;
+  font-weight: 500;
+  transition: color 0.25s;
+}
+nav a:not(.cta)::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 0;
+  height: 2px;
+  background: var(--rosa-fuerte);
+  transition: width 0.3s;
+}
+nav a:hover {
+  color: var(--rosa-fuerte);
+}
+nav a:not(.cta):hover::after,
+nav a.activo:not(.cta)::after {
+  width: 100%;
+}
+nav a.activo {
+  color: var(--rosa-fuerte);
+}
+
+.cta {
+  padding: 0.5rem 1.3rem;
+  border-radius: 999px;
+  background: var(--degradado-fuerte);
+  color: #fff !important;
+  box-shadow: var(--sombra);
+}
+.insignia {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  margin-left: 0.3rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--rosa-fuerte);
+  font-size: 0.75rem;
+  font-weight: 600;
+  animation: latido 0.5s;
+}
+
+.hamburguesa {
+  display: none;
+  border: none;
+  background: none;
+  font-size: 1.6rem;
+  color: var(--texto);
+  cursor: pointer;
+}
+
+@media (max-width: 700px) {
+  .hamburguesa {
+    display: block;
+  }
+  nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    background: var(--blanco);
+    border-radius: 0 0 28px 28px;
+    box-shadow: var(--sombra);
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    padding-block: 0;
+    transition:
+      max-height 0.4s,
+      opacity 0.3s,
+      padding 0.3s;
+  }
+  nav.abierto {
+    max-height: 300px;
+    opacity: 1;
+    padding-block: 1.2rem;
+  }
+}
+
+.entrar {
+  padding: 0.45rem 1.2rem;
+  border: 2px solid var(--lila);
+  border-radius: 999px;
+}
+.entrar:hover {
+  background: var(--lila);
+  color: var(--texto);
+}
+nav a.entrar::after {
+  display: none;
+}
+.salir {
+  padding: 0.45rem 1.1rem;
+  border: 2px solid var(--lila);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--texto-suave);
+  font:
+    500 0.9rem 'Poppins',
+    sans-serif;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.salir:hover {
+  border-color: var(--rosa-fuerte);
+  color: var(--rosa-fuerte);
+}

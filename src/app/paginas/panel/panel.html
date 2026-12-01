@@ -1,0 +1,57 @@
+<section class="seccion contenedor">
+  <h2 class="titulo-seccion">Panel del equipo 🌸</h2>
+  <p class="subtitulo">
+    {{ auth.sesion()?.nombre }} · {{ esAdmin() ? 'Directora' : 'Cosmetóloga' }}
+    @if (cabina()) { · {{ cabina()?.nombre }} }
+  </p>
+
+  <div class="stats">
+    <div class="tarjeta stat"><strong>{{ citasHoy() }}</strong><span>Citas de hoy</span></div>
+    <div class="tarjeta stat"><strong>{{ pendientes() }}</strong><span>Por confirmar</span></div>
+    <div class="tarjeta stat"><strong>{{ directorio.clientes().length }}</strong><span>Clientas registradas</span></div>
+    @if (esAdmin()) {
+      <div class="tarjeta stat"><strong>{{ ingresos() | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</strong><span>Ingresos (completadas)</span></div>
+    }
+  </div>
+
+  <h3>Agenda</h3>
+  <div class="lista">
+    @for (c of agenda(); track c.id) {
+      <div class="tarjeta fila">
+        <div>
+          <strong>{{ c.nombre }}</strong>
+          <p>📅 {{ c.fecha }} · 🕐 {{ c.hora }} · 📞 {{ c.telefono }}</p>
+          <p class="servicios">{{ c.servicios.join(' · ') }}</p>
+        </div>
+        <div class="acciones">
+          <span class="estado" [attr.data-estado]="c.estado">{{ c.estado }}</span>
+          @if (c.estado === 'Pendiente') {
+            <button class="btn" (click)="cambiar(c.id, 'Confirmada')">Confirmar</button>
+          }
+          @if (c.estado === 'Confirmada') {
+            <button class="btn" (click)="cambiar(c.id, 'Completada')">Completar</button>
+          }
+          @if (c.estado === 'Pendiente' || c.estado === 'Confirmada') {
+            <button class="btn btn-suave" (click)="cambiar(c.id, 'Cancelada')">Cancelar</button>
+          }
+        </div>
+      </div>
+    } @empty {
+      <div class="tarjeta vacio">No hay citas todavía 🦝</div>
+    }
+  </div>
+
+  <h3 class="sub">Clientas y notas de piel</h3>
+  <div class="clientas">
+    @for (cl of directorio.clientes(); track cl.id) {
+      <div class="tarjeta">
+        <strong>{{ cl.nombre }} {{ cl.apellidos }}</strong>
+        <p class="meta">✉️ {{ cl.email }} · 📞 {{ cl.telefono }}</p>
+        <span class="estado" data-estado="Completada">Piel {{ cl.tipoPiel.toLowerCase() }}</span>
+        <label [for]="'nota' + cl.id">Notas de piel</label>
+        <textarea [id]="'nota' + cl.id" rows="3" [value]="notaActual(cl.id)" (input)="escribir(cl.id, $event)" placeholder="Alergias, productos que le funcionan, observaciones…"></textarea>
+        <button class="btn guardar" (click)="guardarNota(cl.id)">Guardar nota</button>
+      </div>
+    }
+  </div>
+</section>

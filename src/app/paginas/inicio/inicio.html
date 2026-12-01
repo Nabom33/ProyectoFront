@@ -1,0 +1,75 @@
+<!-- HERO -->
+<section class="hero contenedor">
+  <div class="hero-texto">
+    <span class="etiqueta-hero">✨ Cabina de belleza & skincare</span>
+    <h1>Tu piel merece<br />sentirse <span class="resaltado">glam</span></h1>
+    <p>
+      Limpiezas faciales, mascarillas y tratamientos hechos con cariño para que tu rostro brille de
+      forma natural.
+    </p>
+    <div class="botones">
+      <a routerLink="/servicios" class="btn">Ver servicios</a>
+      <a routerLink="/reservar" class="btn btn-suave">Reservar cita</a>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="circulo">🦝</div>
+    <span class="flota f1">🌸</span>
+    <span class="flota f2">✨</span>
+    <span class="flota f3">💗</span>
+    <span class="flota f4">🧴</span>
+  </div>
+</section>
+
+<section class="seccion contenedor" appReveal>
+  <h2 class="titulo-seccion">¿Por qué Mapache Glam?</h2>
+  <p class="subtitulo">Un espacio para consentirte y cuidar tu piel</p>
+  <div class="rejilla-3">
+    @for (b of beneficios; track b.titulo) {
+      <div class="tarjeta beneficio">
+        <div class="emoji">{{ b.icono }}</div>
+        <h3>{{ b.titulo }}</h3>
+        <p>{{ b.texto }}</p>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- DESTACADOS -->
+<section class="seccion contenedor" appReveal>
+  <h2 class="titulo-seccion">Nuestros favoritos</h2>
+  <p class="subtitulo">Lo que más piden nuestras clientas</p>
+  <div class="rejilla-3">
+    @for (s of destacados; track s.id) {
+      <app-tarjeta-servicio [servicio]="s" />
+    }
+  </div>
+  <div class="centro">
+    <a routerLink="/servicios" class="btn">Ver todos los servicios →</a>
+  </div>
+</section>
+
+<!-- TESTIMONIOS -->
+<section class="seccion contenedor" appReveal>
+  <h2 class="titulo-seccion">Lo que dicen de nosotras</h2>
+  <div class="testimonios">
+    @for (t of testimonios; track t.nombre; let i = $index) {
+      @if (i === actual()) {
+        <blockquote class="tarjeta testimonio">
+          <p>“{{ t.texto }}”</p>
+          <footer>— {{ t.nombre }}</footer>
+        </blockquote>
+      }
+    }
+    <div class="puntos">
+      @for (t of testimonios; track t.nombre; let i = $index) {
+        <button
+          [class.activo]="i === actual()"
+          (click)="irA(i)"
+          [attr.aria-label]="'Testimonio ' + (i + 1)"
+        ></button>
+      }
+    </div>
+  </div>
+</section>

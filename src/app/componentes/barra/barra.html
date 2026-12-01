@@ -1,0 +1,35 @@
+<header class="barra">
+  <a routerLink="/" class="logo" (click)="cerrar()">
+    <span class="mapache">🦝</span> Mapache <em>Glam</em>
+  </a>
+
+  <button class="hamburguesa" (click)="alternar()" aria-label="Abrir menú">
+    {{ abierto() ? '✕' : '☰' }}
+  </button>
+
+  <nav [class.abierto]="abierto()">
+    <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }" (click)="cerrar()">Inicio</a>
+    <a routerLink="/servicios" routerLinkActive="activo" (click)="cerrar()">Servicios</a>
+    <a routerLink="/equipo" routerLinkActive="activo" (click)="cerrar()">Equipo</a>
+
+    @if (auth.esPersonal()) {
+      <a routerLink="/panel" routerLinkActive="activo" (click)="cerrar()">Panel</a>
+    } @else {
+      @if (auth.esCliente()) {
+        <a routerLink="/cuenta" routerLinkActive="activo" (click)="cerrar()">Mi cuenta</a>
+      }
+      <a routerLink="/reservar" routerLinkActive="activo" class="cta" (click)="cerrar()">
+        Reservar
+        @if (citas.seleccion().length > 0) {
+          <span class="insignia">{{ citas.seleccion().length }}</span>
+        }
+      </a>
+    }
+
+    @if (auth.autenticado()) {
+      <button class="salir" (click)="salir()">Salir · {{ auth.sesion()?.nombre }}</button>
+    } @else {
+      <a routerLink="/login" routerLinkActive="activo" class="entrar" (click)="cerrar()">Iniciar sesión</a>
+    }
+  </nav>
+</header>

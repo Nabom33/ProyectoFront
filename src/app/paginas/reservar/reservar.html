@@ -1,0 +1,88 @@
+<section class="seccion contenedor">
+  <h2 class="titulo-seccion">Reserva tu cita</h2>
+  <p class="subtitulo">Cuéntanos cuándo quieres venir y nosotras nos encargamos del resto</p>
+
+  <div class="columnas">
+    <!-- Formulario -->
+    <form class="tarjeta" (ngSubmit)="confirmar()">
+      <h3>Tus datos</h3>
+
+      <label for="nombre">Nombre</label>
+      <input id="nombre" name="nombre" type="text" placeholder="Ej. Ana López" [(ngModel)]="nombre" />
+
+      <label for="telefono">Teléfono (10 dígitos)</label>
+      <input id="telefono" name="telefono" type="tel" maxlength="10" placeholder="2291234567" [(ngModel)]="telefono" />
+
+      <div class="fila">
+        <div>
+          <label for="fecha">Fecha</label>
+          <input id="fecha" name="fecha" type="date" [min]="hoy" [(ngModel)]="fecha" />
+        </div>
+        <div>
+          <label for="hora">Hora</label>
+          <select id="hora" name="hora" [(ngModel)]="hora">
+            <option value="">Elige…</option>
+            @for (h of horas; track h) {
+              <option [value]="h">{{ h }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      @if (error()) {
+        <p class="error">⚠️ {{ error() }}</p>
+      }
+
+      <button class="btn confirmar" type="submit">Confirmar cita 💗</button>
+    </form>
+
+    <!-- Resumen -->
+    <aside class="tarjeta resumen">
+      <h3>Tu selección</h3>
+
+      @for (s of citas.seleccion(); track s.id) {
+        <div class="item">
+          <span>{{ s.icono }} {{ s.nombre }}</span>
+          <span class="item-precio">{{ s.precio | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</span>
+          <button class="quitar" type="button" (click)="citas.quitar(s.id)" aria-label="Quitar">✕</button>
+        </div>
+      } @empty {
+        <div class="vacio">
+          <span>🦝</span>
+          <p>Aún no has elegido servicios</p>
+          <a routerLink="/servicios" class="btn btn-suave">Ver servicios</a>
+        </div>
+      }
+
+      @if (citas.seleccion().length > 0) {
+        <div class="totales">
+          <p>⏱ Duración aprox.: <strong>{{ citas.duracion() }} min</strong></p>
+          <p class="total">Total: {{ citas.total() | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</p>
+        </div>
+      }
+    </aside>
+  </div>
+
+  <!-- Citas agendadas -->
+  @if (misCitas().length > 0) {
+    <div class="agendadas" appReveal>
+      <h3>Mis citas agendadas</h3>
+      @for (c of misCitas(); track c.id) {
+        <div class="tarjeta cita">
+          <div>
+            <strong>{{ c.nombre }}</strong>
+            <p>📅 {{ c.fecha }} · 🕐 {{ c.hora }}</p>
+            <p class="lista-servicios">{{ c.servicios.join(' · ') }}</p>
+          </div>
+          <div class="cita-derecha">
+            <span class="item-precio">{{ c.total | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</span>
+            <span class="estado" [attr.data-estado]="c.estado">{{ c.estado }}</span>
+            @if (c.estado === 'Pendiente' || c.estado === 'Confirmada') {
+              <button class="btn btn-suave" type="button" (click)="citas.cancelar(c.id)">Cancelar</button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</section>
