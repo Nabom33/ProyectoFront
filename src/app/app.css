@@ -1,0 +1,25 @@
+main { min-height: 70vh; }
+
+.pie {
+  margin-top: 3rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  background: var(--degradado);
+  border-radius: 40px 40px 0 0;
+}
+.pie-sub { color: var(--texto-suave); font-size: .85rem; }
+
+.toast {
+  position: fixed;
+  bottom: 1.5rem; left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  padding: .9rem 1.6rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--texto);
+  font-weight: 500;
+  box-shadow: var(--sombra-hover);
+  border: 2px solid var(--rosa);
+  animation: aparecer .35s ease;
+}

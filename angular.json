@@ -3,7 +3,11 @@
   "version": 1,
   "cli": {
     "packageManager": "npm",
+<<<<<<< HEAD
     "analytics": "63ecfa70-7d09-41fe-9cd3-e59503332a37"
+=======
+    "analytics": "c0f91a8b-3991-4a04-bd11-4b6fff898e67"
+>>>>>>> origin/main
   },
   "newProjectRoot": "projects",
   "projects": {
@@ -27,15 +31,7 @@
             ],
             "styles": [
               "src/styles.css"
-            ],
-            "server": "src/main.server.ts",
-            "outputMode": "server",
-            "security": {
-              "allowedHosts": []
-            },
-            "ssr": {
-              "entry": "src/server.ts"
-            }
+            ]
           },
           "configurations": {
             "production": {

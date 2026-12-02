@@ -1,0 +1,45 @@
+.columnas { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1.6rem; align-items: start; }
+.tarjeta:hover { transform: none; } /* en esta página las tarjetas no "saltan" */
+
+.fila { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.confirmar { width: 100%; justify-content: center; margin-top: 1.4rem; }
+
+.error {
+  margin-top: 1rem; padding: .7rem 1rem;
+  border-radius: 14px;
+  background: var(--rosa-bebe); color: #d6457f;
+  font-size: .9rem;
+  animation: aparecer .3s;
+}
+
+.resumen { position: sticky; top: 90px; }
+.item {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .7rem 0; border-bottom: 1px dashed var(--lila);
+  animation: aparecer .3s;
+}
+.item span:first-child { flex: 1; font-size: .92rem; }
+.item-precio { font-weight: 600; color: var(--rosa-fuerte); }
+.quitar {
+  border: none; background: var(--rosa-bebe); color: var(--rosa-fuerte);
+  width: 26px; height: 26px; border-radius: 50%; cursor: pointer;
+  transition: transform .2s;
+}
+.quitar:hover { transform: rotate(90deg) scale(1.1); }
+
+.totales { margin-top: 1rem; }
+.total { font: 700 1.6rem 'Playfair Display', serif; margin-top: .4rem; }
+
+.vacio { text-align: center; padding: 1.5rem 0; color: var(--texto-suave); }
+.vacio span { font-size: 3.5rem; display: block; animation: flotar 3s ease-in-out infinite; }
+.vacio .btn { margin-top: 1rem; }
+
+.agendadas { margin-top: 3rem; display: grid; gap: 1rem; }
+.cita { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: center; }
+.lista-servicios { color: var(--texto-suave); font-size: .85rem; }
+.cita-derecha { display: flex; align-items: center; gap: 1rem; }
+
+@media (max-width: 800px) {
+  .columnas { grid-template-columns: 1fr; }
+  .resumen { position: static; }
+}

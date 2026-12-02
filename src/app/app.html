@@ -1,1 +1,18 @@
+<<<<<<< HEAD
 <button (click)="wsService.enviarMensaje('Cita nueva en Cabina 1')">Probar WebSocket</button>
+=======
+<app-barra />
+
+<main>
+  <router-outlet />
+</main>
+
+<footer class="pie">
+  <p>🦝 <strong>Mapache Glam</strong> · Cabina de belleza y skincare</p>
+  <p class="pie-sub">Hecho con 💗 en Angular</p>
+</footer>
+
+@if (avisos.mensaje()) {
+  <div class="toast">{{ avisos.mensaje() }}</div>
+}
+>>>>>>> origin/main

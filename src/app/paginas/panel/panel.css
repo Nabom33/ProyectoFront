@@ -1,0 +1,21 @@
+h3 { margin-bottom: 1rem; }
+.sub { margin-top: 2.5rem; }
+.tarjeta:hover { transform: none; }
+
+.lista { display: grid; gap: 1rem; }
+.fila { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: center; animation: aparecer .4s; }
+.fila p { color: var(--texto-suave); font-size: .88rem; }
+.servicios { color: var(--rosa-fuerte) !important; }
+.acciones { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+.acciones .btn { padding: .55rem 1.1rem; font-size: .88rem; }
+
+.clientas { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1.4rem; }
+.meta { color: var(--texto-suave); font-size: .85rem; margin: .3rem 0 .6rem; word-break: break-all; }
+textarea {
+  width: 100%; padding: .8rem 1.1rem; resize: vertical;
+  border: 2px solid var(--lila); border-radius: 16px;
+  font: 400 .95rem 'Poppins', sans-serif; color: var(--texto);
+}
+textarea:focus { outline: none; border-color: var(--rosa-fuerte); box-shadow: 0 0 0 4px var(--rosa-bebe); }
+.guardar { margin-top: .8rem; padding: .55rem 1.3rem; font-size: .9rem; }
+.vacio { text-align: center; color: var(--texto-suave); }

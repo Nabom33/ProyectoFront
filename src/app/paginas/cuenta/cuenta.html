@@ -1,0 +1,52 @@
+<section class="seccion contenedor">
+  <h2 class="titulo-seccion">Hola, {{ auth.sesion()?.nombre }} 💗</h2>
+  <p class="subtitulo">Este es tu espacio en Mapache Glam</p>
+
+  <div class="stats">
+    <div class="tarjeta stat"><strong>{{ proximas() }}</strong><span>Citas próximas</span></div>
+    <div class="tarjeta stat"><strong>{{ misCitas().length }}</strong><span>Citas en total</span></div>
+    <div class="tarjeta stat"><strong>{{ gastado() | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</strong><span>Invertido en tu piel</span></div>
+  </div>
+
+  <div class="columnas">
+    <aside class="tarjeta">
+      <h3>Mi perfil</h3>
+      <p class="dato">👤 {{ auth.sesion()?.nombre }} {{ auth.sesion()?.apellidos }}</p>
+      <p class="dato">✉️ {{ auth.sesion()?.email }}</p>
+      <p class="dato">📞 {{ auth.sesion()?.telefono }}</p>
+
+      <label>Mi tipo de piel</label>
+      <div class="chips">
+        @for (t of tiposPiel; track t) {
+          <button class="chip" [class.activo]="cliente()?.tipoPiel === t" (click)="elegirPiel(t)">{{ t }}</button>
+        }
+      </div>
+      <a routerLink="/reservar" class="btn nueva">Reservar una cita</a>
+    </aside>
+
+    <div class="lista">
+      <h3>Mis citas</h3>
+      @for (c of misCitas(); track c.id) {
+        <div class="tarjeta cita">
+          <div>
+            <p>📅 {{ c.fecha }} · 🕐 {{ c.hora }}</p>
+            <p class="servicios">{{ c.servicios.join(' · ') }}</p>
+            <strong class="precio">{{ c.total | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</strong>
+          </div>
+          <div class="acciones">
+            <span class="estado" [attr.data-estado]="c.estado">{{ c.estado }}</span>
+            @if (c.estado === 'Pendiente' || c.estado === 'Confirmada') {
+              <button class="btn btn-suave" (click)="cancelar(c.id)">Cancelar</button>
+            }
+          </div>
+        </div>
+      } @empty {
+        <div class="tarjeta vacio">
+          <span>🦝</span>
+          <p>Aún no tienes citas. ¡Consiéntete!</p>
+          <a routerLink="/servicios" class="btn btn-suave">Ver servicios</a>
+        </div>
+      }
+    </div>
+  </div>
+</section>

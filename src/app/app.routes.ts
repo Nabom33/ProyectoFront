@@ -1,3 +1,45 @@
 import { Routes } from '@angular/router';
+import { soloClientes, soloPersonal, soloVisitantes } from './guardias/acceso';
+import { Cuenta } from './paginas/cuenta/cuenta';
+import { Equipo } from './paginas/equipo/equipo';
+import { Inicio } from './paginas/inicio/inicio';
+import { Login } from './paginas/iniciarSesion/login';
+import { Panel } from './paginas/panel/panel';
+import { Reservar } from './paginas/reservar/reservar';
+import { Servicios } from './paginas/servicios/servicios';
+export const routes: Routes = [
+  // Públicas
+  { path: '', component: Inicio, title: 'Mapache Glam | Inicio' },
+  { path: 'servicios', component: Servicios, title: 'Mapache Glam | Servicios' },
+  { path: 'equipo', component: Equipo, title: 'Mapache Glam | Nuestro equipo' },
+  {
+    path: 'login',
+    component: Login,
+    canActivate: [soloVisitantes],
+    title: 'Mapache Glam | Iniciar sesión',
+  },
 
-export const routes: Routes = [];
+  // Zona de clientes
+  {
+    path: 'reservar',
+    component: Reservar,
+    canActivate: [soloClientes],
+    title: 'Mapache Glam | Reservar',
+  },
+  {
+    path: 'cuenta',
+    component: Cuenta,
+    canActivate: [soloClientes],
+    title: 'Mapache Glam | Mi cuenta',
+  },
+
+  // Zona del personal
+  {
+    path: 'panel',
+    component: Panel,
+    canActivate: [soloPersonal],
+    title: 'Mapache Glam | Panel del equipo',
+  },
+
+  { path: '**', redirectTo: '' },
+];

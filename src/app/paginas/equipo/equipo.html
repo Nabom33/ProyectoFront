@@ -1,0 +1,39 @@
+<section class="seccion contenedor">
+  <h2 class="titulo-seccion">Conoce al equipo</h2>
+  <p class="subtitulo">Las manos que cuidan tu piel 💗</p>
+
+  <div class="filtros">
+    <button class="chip" [class.activo]="cabinaActiva() === 0" (click)="cabinaActiva.set(0)">Todas</button>
+    @for (c of directorio.cabinas(); track c.id) {
+      <button class="chip" [class.activo]="cabinaActiva() === c.id" (click)="cabinaActiva.set(c.id)">{{ c.nombre }}</button>
+    }
+  </div>
+
+  <div class="rejilla">
+    @for (i of visibles(); track i.id) {
+      <article class="tarjeta persona">
+        <div class="avatar">{{ i.emoji }}</div>
+        <h3>{{ i.nombre }} {{ i.apellidos }}</h3>
+        <span class="rol">{{ i.tipoUsuario === 'ADMIN' ? 'Directora' : 'Cosmetóloga' }}</span>
+        <p class="especialidad">{{ i.especialidad }}</p>
+        <p class="bio">{{ i.bio }}</p>
+        <span class="cabina">📍 {{ nombreCabina(i.cabinaId) }}</span>
+      </article>
+    }
+  </div>
+</section>
+
+<section class="seccion contenedor" appReveal>
+  <h2 class="titulo-seccion">Nuestras cabinas</h2>
+  <p class="subtitulo">Ven a visitarnos</p>
+  <div class="rejilla">
+    @for (c of directorio.cabinas(); track c.id) {
+      <article class="tarjeta cabina-card">
+        <h3>🦝 {{ c.nombre }}</h3>
+        <p>📍 {{ c.direccion }}</p>
+        <p>📞 {{ c.telefono }}</p>
+        <a class="btn btn-suave" [href]="mapa(c)" target="_blank" rel="noopener">Cómo llegar</a>
+      </article>
+    }
+  </div>
+</section>

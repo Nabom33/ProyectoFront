@@ -1,0 +1,19 @@
+<article class="tarjeta servicio" [class.elegido]="agregado()">
+  <button class="corazon" [class.activo]="esFavorito()" (click)="favorito()" aria-label="Favorito">
+    {{ esFavorito() ? '💖' : '🤍' }}
+  </button>
+
+  <div class="icono">{{ servicio().icono }}</div>
+  <span class="etiqueta">{{ servicio().categoria }}</span>
+  <h3>{{ servicio().nombre }}</h3>
+  <p class="descripcion">{{ servicio().descripcion }}</p>
+
+  <div class="datos">
+    <span class="precio">{{ servicio().precio | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</span>
+    <span class="duracion">⏱ {{ servicio().duracion }} min</span>
+  </div>
+
+  <button class="btn" [class.btn-suave]="agregado()" (click)="alternar()">
+    {{ agregado() ? '✓ Agregado' : '+ Agregar a mi cita' }}
+  </button>
+</article>
