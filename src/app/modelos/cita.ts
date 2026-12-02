@@ -7,6 +7,7 @@ export interface Cita {
   correo: string;
   fecha: string;
   hora: string;
+  personal: string;
   servicios: string[];
   total: number;
   estado: EstadoCita;

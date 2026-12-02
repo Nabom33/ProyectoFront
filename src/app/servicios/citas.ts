@@ -8,6 +8,7 @@ export interface DatosCita {
   correo: string;
   fecha: string;
   hora: string;
+  personal: string;
 }
 
 const hoy = new Date().toISOString().split('T')[0];
@@ -22,8 +23,8 @@ export class Citas {
 
   /** Todas las citas (el personal las ve todas; cada cliente solo las suyas). Citas de ejemplo para la demo. */
   readonly agendadas = signal<Cita[]>([
-    { id: 1, nombre: 'Ana Pérez', telefono: '5511112222', correo: 'ana@demo.com', fecha: hoy, hora: '11:00', servicios: ['Limpieza facial profunda'], total: 450, estado: 'Confirmada' },
-    { id: 2, nombre: 'Lucía Gómez', telefono: '5533334444', correo: 'lucia@demo.com', fecha: hoy, hora: '16:00', servicios: ['Mascarilla de rosas', 'Masaje facial relajante'], total: 470, estado: 'Pendiente' },
+    { id: 1, nombre: 'Ana Pérez', telefono: '5511112222', correo: 'ana@demo.com', fecha: hoy, hora: '11:00', personal: 'Sofía Ramírez', servicios: ['Limpieza facial profunda'], total: 450, estado: 'Confirmada' },
+    { id: 2, nombre: 'Lucía Gómez', telefono: '5533334444', correo: 'lucia@demo.com', fecha: hoy, hora: '16:00', personal: 'Camila Torres', servicios: ['Mascarilla de rosas', 'Masaje facial relajante'], total: 470, estado: 'Pendiente' },
   ]);
 
   deCliente(correo: string): Cita[] {
