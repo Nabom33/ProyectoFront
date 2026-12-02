@@ -4,6 +4,8 @@ import com.mapacheglam.backend.models.Cabina;
 import com.mapacheglam.backend.models.Cosmetologo;
 import com.mapacheglam.backend.repositories.CabinaRepository;
 import com.mapacheglam.backend.repositories.CosmetologoRepository;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
@@ -20,7 +22,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/cosmetologos")
-@CrossOrigin(origins = "${app.cors.allowed-origin:http://localhost:4200}")
+@CrossOrigin(origins = "${app.cors.allowed-origin:http://localhost:4200}", allowCredentials = "true")
 public class CosmetologoController {
 
     @Autowired
@@ -73,7 +75,9 @@ public class CosmetologoController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> iniciarSesion(@RequestBody Map<String, String> credenciales) {
+    public ResponseEntity<?> iniciarSesion(
+            @RequestBody Map<String, String> credenciales,
+            HttpServletRequest request) {
         String email = credenciales.getOrDefault("email", "").trim();
         String password = credenciales.getOrDefault("password", "");
 
@@ -81,8 +85,19 @@ public class CosmetologoController {
                 .filter(c -> c.getEmail() != null && c.getEmail().equalsIgnoreCase(email)
                         && c.getPassword() != null && c.getPassword().equals(password))
                 .findFirst()
-                .<ResponseEntity<?>>map(ResponseEntity::ok)
+                .<ResponseEntity<?>>map(cosmetologo -> {
+                    HttpSession session = request.getSession(true);
+                    session.setMaxInactiveInterval(30 * 60);
+                    session.setAttribute("authenticatedStaffId", cosmetologo.getId());
+                    return ResponseEntity.ok(cosmetologo);
+                })
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                         .body(Map.of("mensaje", "Correo o contraseña de equipo incorrectos")));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> cerrarSesion(HttpSession session) {
+        session.invalidate();
+        return ResponseEntity.noContent().build();
     }
 }

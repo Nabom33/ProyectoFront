@@ -49,7 +49,11 @@ export class Autenticacion {
   readonly esCliente = computed(() => this._sesion()?.rol === 'cliente');
   readonly esPersonal = computed(() => this._sesion()?.rol === 'personal');
   readonly esAdmin = computed(
-    () => this._sesion()?.rol === 'personal' && this._sesion()?.tipoUsuario === 'ADMIN',
+    () =>
+      this._sesion()?.rol === 'personal' &&
+      ['ADMIN', 'ADMINISTRADOR'].includes(
+        this._sesion()?.tipoUsuario?.trim().toUpperCase() ?? '',
+      ),
   );
 
   iniciar(cred: Credenciales, rol: Rol): Observable<string | null> {
@@ -81,7 +85,9 @@ export class Autenticacion {
       );
     }
 
-    return this.http.post<PersonalApi>(endpoint, { email, password: cred.password }).pipe(
+    return this.http
+      .post<PersonalApi>(endpoint, { email, password: cred.password }, { withCredentials: true })
+      .pipe(
       tap((u) => {
         this.abrir({
           id: u.id,
@@ -156,6 +162,14 @@ export class Autenticacion {
   }
 
   cerrar(): void {
+    if (this.esPersonal()) {
+      this.http
+        .post<void>(`${this.apiCosmetologos}/logout`, null, { withCredentials: true })
+        .subscribe({
+          error: (error: unknown) =>
+            console.error('No se pudo cerrar la sesión del servidor.', error),
+        });
+    }
     this._sesion.set(null);
     try { localStorage.removeItem(LLAVE); } catch { /* sin storage */ }
   }

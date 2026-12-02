@@ -67,7 +67,7 @@ export class Catalogo {
 
   async crear(datos: Omit<Servicio, 'id'>): Promise<void> {
     const guardado = await firstValueFrom(
-      this.http.post<FacialApi>(this.apiUrl, this.aPayload(datos)),
+      this.http.post<FacialApi>(this.apiUrl, this.aPayload(datos), { withCredentials: true }),
     );
     this.servicios.update((lista) => [...lista, this.desdeApi(guardado)]);
     this.errorCarga.set('');
@@ -78,6 +78,7 @@ export class Catalogo {
       this.http.put<FacialApi>(
         `${this.apiUrl}/${servicio.id}`,
         this.aPayload(servicio),
+        { withCredentials: true },
       ),
     );
     this.servicios.update((lista) =>
@@ -89,7 +90,9 @@ export class Catalogo {
   }
 
   async eliminar(id: number): Promise<void> {
-    await firstValueFrom(this.http.delete<void>(`${this.apiUrl}/${id}`));
+    await firstValueFrom(
+      this.http.delete<void>(`${this.apiUrl}/${id}`, { withCredentials: true }),
+    );
     this.servicios.update((lista) => lista.filter((servicio) => servicio.id !== id));
     this.favoritos.update((lista) => lista.filter((favorito) => favorito !== id));
     this.errorCarga.set('');

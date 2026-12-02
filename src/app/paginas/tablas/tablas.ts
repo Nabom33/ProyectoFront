@@ -1,4 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Categoria, Servicio } from '../../modelos/servicio';
@@ -81,8 +82,11 @@ export class Tablas {
         this.avisar('Servicio actualizado.');
       }
       this.limpiar();
-    } catch {
-      this.avisar('No se pudo guardar. Revisa la conexión con el servidor.', true);
+    } catch (error: unknown) {
+      this.avisar(
+        this.mensajeError(error, 'No se pudo guardar. Revisa la conexión con el servidor.'),
+        true,
+      );
     } finally {
       this.guardando.set(false);
     }
@@ -114,8 +118,8 @@ export class Tablas {
         this.limpiar();
       }
       this.avisar('Servicio eliminado.');
-    } catch {
-      this.avisar('No se pudo eliminar. Intenta de nuevo.', true);
+    } catch (error: unknown) {
+      this.avisar(this.mensajeError(error, 'No se pudo eliminar. Intenta de nuevo.'), true);
     }
   }
 
@@ -132,5 +136,18 @@ export class Tablas {
     this.precio.set(null);
     this.duracion.set(null);
     this.icono.set('✨');
+  }
+
+  private mensajeError(error: unknown, alternativo: string): string {
+    if (
+      error instanceof HttpErrorResponse &&
+      typeof error.error === 'object' &&
+      error.error !== null &&
+      'mensaje' in error.error &&
+      typeof error.error.mensaje === 'string'
+    ) {
+      return error.error.mensaje;
+    }
+    return alternativo;
   }
 }

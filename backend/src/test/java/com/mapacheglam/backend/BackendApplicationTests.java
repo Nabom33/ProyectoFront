@@ -14,6 +14,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import tools.jackson.databind.ObjectMapper;
 
@@ -22,7 +24,12 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -102,5 +109,99 @@ class BackendApplicationTests {
 				.andExpect(jsonPath("$.personal").value("Especialista elegida"))
 				.andExpect(jsonPath("$.servicios[0]").value(servicio.getNombreFacial()))
 				.andExpect(jsonPath("$.total").value(servicio.getPrecio().doubleValue()));
+	}
+
+	@Test
+	void onlyAdministratorsCanCreateCatalogServices() throws Exception {
+		mockMvc.perform(options("/api/faciales")
+						.header("Origin", "http://localhost:4200")
+						.header("Access-Control-Request-Method", "POST"))
+				.andExpect(status().isOk())
+				.andExpect(header().string("Access-Control-Allow-Credentials", "true"));
+
+		Cabina cabina = new Cabina();
+		cabina.setNombre("Cabina para permisos");
+		cabina.setDireccion("Dirección de prueba");
+		cabina = cabinaRepository.save(cabina);
+
+		Cosmetologo admin = crearCosmetologo("admin.servicios@example.com", "admin");
+		admin.setCabina(cabina);
+		cosmetologoRepository.save(admin);
+
+		Cosmetologo staff = crearCosmetologo("personal.servicios@example.com", "COSMETOLOGA");
+		staff.setCabina(cabina);
+		cosmetologoRepository.save(staff);
+
+		String solicitudServicio = objectMapper.writeValueAsString(Map.of(
+				"nombreFacial", "Servicio de prueba",
+				"descripcion", "Solo para validar permisos",
+				"categoria", "Tratamientos",
+				"precio", 150,
+				"duracionMinutos", 30,
+				"icono", "✨"));
+
+		mockMvc.perform(post("/api/faciales")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(solicitudServicio))
+				.andExpect(status().isForbidden());
+
+		MockHttpSession adminSession = iniciarSesion(admin);
+		MvcResult servicioCreado = mockMvc.perform(post("/api/faciales")
+						.session(adminSession)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(solicitudServicio))
+				.andExpect(status().isCreated())
+				.andReturn();
+		long servicioId = objectMapper.readTree(servicioCreado.getResponse().getContentAsString())
+				.get("id").asLong();
+
+		mockMvc.perform(put("/api/faciales/{id}", servicioId)
+						.session(adminSession)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(solicitudServicio))
+				.andExpect(status().isOk());
+
+		mockMvc.perform(delete("/api/faciales/{id}", servicioId).session(adminSession))
+				.andExpect(status().isNoContent());
+
+		MockHttpSession staffSession = iniciarSesion(staff);
+		mockMvc.perform(post("/api/faciales")
+						.session(staffSession)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(solicitudServicio))
+				.andExpect(status().isForbidden());
+
+		mockMvc.perform(put("/api/faciales/{id}", servicioId)
+						.session(staffSession)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(solicitudServicio))
+				.andExpect(status().isForbidden());
+
+		mockMvc.perform(delete("/api/faciales/{id}", servicioId).session(staffSession))
+				.andExpect(status().isForbidden());
+	}
+
+	private Cosmetologo crearCosmetologo(String email, String tipoUsuario) {
+		Cosmetologo cosmetologo = new Cosmetologo();
+		cosmetologo.setNombre("Personal de prueba");
+		cosmetologo.setEmail(email);
+		cosmetologo.setPassword("password123");
+		cosmetologo.setTipoUsuario(tipoUsuario);
+		cosmetologo.setExperiencia(2);
+		cosmetologo.setEspecialidadFacial("Limpieza facial");
+		return cosmetologo;
+	}
+
+	private MockHttpSession iniciarSesion(Cosmetologo cosmetologo) throws Exception {
+		MvcResult resultado = mockMvc.perform(post("/api/cosmetologos/login")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(objectMapper.writeValueAsString(Map.of(
+								"email", cosmetologo.getEmail(),
+								"password", cosmetologo.getPassword()))))
+				.andExpect(status().isOk())
+				.andReturn();
+		MockHttpSession session = (MockHttpSession) resultado.getRequest().getSession(false);
+		assertNotNull(session);
+		return session;
 	}
 }
