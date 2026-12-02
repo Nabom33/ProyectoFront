@@ -19,10 +19,18 @@ public class Facial {
     private String descripcion;
 
     @NotNull
+    @Min(5)
     private Integer duracionMinutos;
 
     @NotNull
+    @DecimalMin("0.01")
     private BigDecimal precio;
 
     private Boolean activo = true;
+
+    @NotBlank
+    private String categoria = "Tratamientos";
+
+    @NotBlank
+    private String icono = "✨";
 }

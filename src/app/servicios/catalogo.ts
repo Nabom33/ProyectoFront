@@ -1,36 +1,32 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { Servicio } from '../modelos/servicio';
-import { API_URL, USAR_API } from './api';
+import { Categoria, Servicio } from '../modelos/servicio';
+import { environment } from '../../environments/environment';
+
+interface FacialApi {
+  id: number;
+  nombreFacial: string;
+  descripcion: string;
+  categoria: string;
+  precio: number;
+  duracionMinutos: number;
+  icono: string;
+}
+
+type FacialPayload = Omit<FacialApi, 'id'> & { activo: true };
+
+const CATEGORIAS: Categoria[] = ['Limpiezas', 'Mascarillas', 'Tratamientos', 'Extras'];
 
 @Injectable({ providedIn: 'root' })
 export class Catalogo {
   private readonly http = inject(HttpClient);
+  private readonly apiUrl = `${environment.apiURL}/faciales`;
 
   readonly cargando = signal(false);
   readonly errorCarga = signal('');
-
-  constructor() {
-    if (USAR_API) this.cargar();
-  }
-
-  readonly servicios = signal<Servicio[]>([
-    { id: 1, nombre: 'Limpieza facial profunda', descripcion: 'Extracción, vapor y exfoliación suave para una piel fresca y renovada.', categoria: 'Limpiezas', precio: 450, duracion: 60, icono: '🧼' },
-    { id: 2, nombre: 'Limpieza hidratante', descripcion: 'Ideal para piel seca o sensible: limpia sin resecar.', categoria: 'Limpiezas', precio: 380, duracion: 50, icono: '💧' },
-    { id: 3, nombre: 'Mascarilla de rosas', descripcion: 'Calma, hidrata y deja un brillo natural y suave.', categoria: 'Mascarillas', precio: 220, duracion: 30, icono: '🌸' },
-    { id: 4, nombre: 'Mascarilla de arcilla rosa', descripcion: 'Controla el exceso de grasa y purifica los poros.', categoria: 'Mascarillas', precio: 240, duracion: 30, icono: '🧖‍♀️' },
-    { id: 5, nombre: 'Mascarilla de colágeno', descripcion: 'Efecto firmeza y luminosidad para tu rostro.', categoria: 'Mascarillas', precio: 300, duracion: 35, icono: '✨' },
-    { id: 6, nombre: 'Tratamiento antiacné', descripcion: 'Protocolo calmante para reducir brotes e inflamación.', categoria: 'Tratamientos', precio: 550, duracion: 70, icono: '🌿' },
-    { id: 7, nombre: 'Tratamiento antimanchas', descripcion: 'Aclara y unifica el tono con activos despigmentantes.', categoria: 'Tratamientos', precio: 600, duracion: 75, icono: '🍋' },
-    { id: 8, nombre: 'Hidratación con vitamina C', descripcion: 'Antioxidante que devuelve energía a tu piel.', categoria: 'Tratamientos', precio: 520, duracion: 60, icono: '🍊' },
-    { id: 9, nombre: 'Masaje facial relajante', descripcion: 'Técnicas de drenaje y relajación con rodillo de cuarzo.', categoria: 'Extras', precio: 250, duracion: 30, icono: '💆‍♀️' },
-    { id: 10, nombre: 'Diseño y laminado de cejas', descripcion: 'Cejas definidas y esponjosas por semanas.', categoria: 'Extras', precio: 350, duracion: 45, icono: '🪄' },
-  ]);
-
-  readonly categorias = ['Todos', 'Limpiezas', 'Mascarillas', 'Tratamientos', 'Extras'];
-
-  // Estado de los filtros (se comparte entre páginas)
+  readonly servicios = signal<Servicio[]>([]);
+  readonly categorias = ['Todos', ...CATEGORIAS];
   readonly categoriaActiva = signal('Todos');
   readonly busqueda = signal('');
   readonly favoritos = signal<number[]>([]);
@@ -39,59 +35,101 @@ export class Catalogo {
     const categoria = this.categoriaActiva();
     const texto = this.busqueda().trim().toLowerCase();
     return this.servicios().filter(
-      (s) =>
-        (categoria === 'Todos' || s.categoria === categoria) &&
-        (texto === '' || `${s.nombre} ${s.descripcion}`.toLowerCase().includes(texto)),
+      (servicio) =>
+        (categoria === 'Todos' || servicio.categoria === categoria) &&
+        (texto === '' ||
+          `${servicio.nombre} ${servicio.descripcion}`.toLowerCase().includes(texto)),
     );
   });
 
+  constructor() {
+    void this.cargar();
+  }
+
   alternarFavorito(id: number): void {
     this.favoritos.update((lista) =>
-      lista.includes(id) ? lista.filter((f) => f !== id) : [...lista, id],
+      lista.includes(id) ? lista.filter((favorito) => favorito !== id) : [...lista, id],
     );
   }
 
-  // ===== CRUD (base de datos) =====
-
-  /** GET /servicios → llena la lista con lo que hay en la base de datos. */
   async cargar(): Promise<void> {
     this.cargando.set(true);
     this.errorCarga.set('');
     try {
-      const lista = await firstValueFrom(this.http.get<Servicio[]>(`${API_URL}/servicios`));
-      this.servicios.set(lista);
-    } catch {
-      this.errorCarga.set('No se pudo conectar con el servidor. Se muestran datos de ejemplo.');
+      const lista = await firstValueFrom(this.http.get<FacialApi[]>(this.apiUrl));
+      this.servicios.set(lista.map((facial) => this.desdeApi(facial)));
+    } catch (error: unknown) {
+      this.errorCarga.set(this.mensajeError(error, 'No se pudo cargar el catálogo de servicios.'));
     } finally {
       this.cargando.set(false);
     }
   }
 
-  /** POST /servicios */
   async crear(datos: Omit<Servicio, 'id'>): Promise<void> {
-    if (USAR_API) {
-      const nuevo = await firstValueFrom(this.http.post<Servicio>(`${API_URL}/servicios`, datos));
-      this.servicios.update((lista) => [...lista, nuevo]);
-      return;
-    }
-    const lista = this.servicios();
-    const id = lista.length === 0 ? 1 : Math.max(...lista.map((s) => s.id)) + 1;
-    this.servicios.update((l) => [...l, { id, ...datos }]);
+    const guardado = await firstValueFrom(
+      this.http.post<FacialApi>(this.apiUrl, this.aPayload(datos)),
+    );
+    this.servicios.update((lista) => [...lista, this.desdeApi(guardado)]);
+    this.errorCarga.set('');
   }
 
-  /** PUT /servicios/{id} */
   async actualizar(servicio: Servicio): Promise<void> {
-    const guardado = USAR_API
-      ? await firstValueFrom(this.http.put<Servicio>(`${API_URL}/servicios/${servicio.id}`, servicio))
-      : servicio;
-    this.servicios.update((lista) => lista.map((s) => (s.id === guardado.id ? guardado : s)));
+    const guardado = await firstValueFrom(
+      this.http.put<FacialApi>(
+        `${this.apiUrl}/${servicio.id}`,
+        this.aPayload(servicio),
+      ),
+    );
+    this.servicios.update((lista) =>
+      lista.map((actual) =>
+        actual.id === servicio.id ? this.desdeApi(guardado) : actual,
+      ),
+    );
+    this.errorCarga.set('');
   }
 
-  /** DELETE /servicios/{id} */
   async eliminar(id: number): Promise<void> {
-    if (USAR_API) {
-      await firstValueFrom(this.http.delete<void>(`${API_URL}/servicios/${id}`));
+    await firstValueFrom(this.http.delete<void>(`${this.apiUrl}/${id}`));
+    this.servicios.update((lista) => lista.filter((servicio) => servicio.id !== id));
+    this.favoritos.update((lista) => lista.filter((favorito) => favorito !== id));
+    this.errorCarga.set('');
+  }
+
+  private desdeApi(facial: FacialApi): Servicio {
+    const categoria = CATEGORIAS.find((item) => item === facial.categoria) ?? 'Tratamientos';
+    return {
+      id: facial.id,
+      nombre: facial.nombreFacial,
+      descripcion: facial.descripcion ?? '',
+      categoria,
+      precio: Number(facial.precio),
+      duracion: facial.duracionMinutos,
+      icono: facial.icono || '✨',
+    };
+  }
+
+  private aPayload(servicio: Omit<Servicio, 'id'>): FacialPayload {
+    return {
+      nombreFacial: servicio.nombre.trim(),
+      descripcion: servicio.descripcion.trim(),
+      categoria: servicio.categoria,
+      precio: servicio.precio,
+      duracionMinutos: servicio.duracion,
+      icono: servicio.icono,
+      activo: true,
+    };
+  }
+
+  private mensajeError(error: unknown, predeterminado: string): string {
+    if (error instanceof HttpErrorResponse && error.status === 0) {
+      return 'No se pudo conectar con el backend. Verifica que esté iniciado.';
     }
-    this.servicios.update((lista) => lista.filter((s) => s.id !== id));
+    if (
+      error instanceof HttpErrorResponse &&
+      typeof error.error?.message === 'string'
+    ) {
+      return error.error.message;
+    }
+    return predeterminado;
   }
 }

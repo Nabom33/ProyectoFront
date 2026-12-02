@@ -29,6 +29,24 @@
         </div>
       </div>
 
+      <label for="personal">Personal que te atenderá</label>
+      <select
+        id="personal"
+        name="personal"
+        [(ngModel)]="personalId"
+        [disabled]="directorio.cargandoIntegrantes() || directorio.integrantes().length === 0"
+      >
+        <option [ngValue]="null">Elige…</option>
+        @for (p of directorio.integrantes(); track p.id) {
+          <option [ngValue]="p.id">{{ p.emoji }} {{ p.nombre }} {{ p.apellidos }} · {{ p.especialidad }}</option>
+        }
+      </select>
+      @if (directorio.cargandoIntegrantes()) {
+        <p class="subtitulo">Cargando personal…</p>
+      } @else if (directorio.errorIntegrantes()) {
+        <p class="error" role="alert">{{ directorio.errorIntegrantes() }}</p>
+      }
+
       @if (error()) {
         <p class="error">⚠️ {{ error() }}</p>
       }
@@ -71,7 +89,7 @@
         <div class="tarjeta cita">
           <div>
             <strong>{{ c.nombre }}</strong>
-            <p>📅 {{ c.fecha }} · 🕐 {{ c.hora }}</p>
+            <p>📅 {{ c.fecha }} · 🕐 {{ c.hora }} · 💇 {{ c.personal }}</p>
             <p class="lista-servicios">{{ c.servicios.join(' · ') }}</p>
           </div>
           <div class="cita-derecha">

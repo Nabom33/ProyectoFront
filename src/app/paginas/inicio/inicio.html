@@ -36,12 +36,14 @@
   </div>
 </section>
 
-<!-- DESTACADOS -->
 <section class="seccion contenedor" appReveal>
   <h2 class="titulo-seccion">Nuestros favoritos</h2>
   <p class="subtitulo">Lo que más piden nuestras clientas</p>
+  @if (catalogo.errorCarga()) {
+    <p class="error" role="alert">{{ catalogo.errorCarga() }}</p>
+  }
   <div class="rejilla-3">
-    @for (s of destacados; track s.id) {
+    @for (s of destacados(); track s.id) {
       <app-tarjeta-servicio [servicio]="s" />
     }
   </div>
@@ -50,7 +52,18 @@
   </div>
 </section>
 
-<!-- TESTIMONIOS -->
+<section class="seccion contenedor" appReveal>
+  <div class="card-populares">
+    <div class="encabezado-populares">
+      <h2 class="titulo-seccion">Servicios más populares por mes</h2>
+      <p>Tendencia de reservas mensuales en Mapache Glam</p>
+    </div>
+    <div class="contenedor-grafica-mes">
+      <canvas #canvasPopulares></canvas>
+    </div>
+  </div>
+</section>
+
 <section class="seccion contenedor" appReveal>
   <h2 class="titulo-seccion">Lo que dicen de nosotras</h2>
   <div class="testimonios">

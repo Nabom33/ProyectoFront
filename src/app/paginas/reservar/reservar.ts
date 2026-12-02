@@ -6,6 +6,7 @@ import { Reveal } from '../../directivas/reveal';
 import { Autenticacion } from '../../servicios/autenticacion';
 import { Avisos } from '../../servicios/avisos';
 import { Citas } from '../../servicios/citas';
+import { Directorio } from '../../servicios/directorio';
 
 @Component({
   selector: 'app-reservar',
@@ -15,6 +16,7 @@ import { Citas } from '../../servicios/citas';
 })
 export class Reservar {
   protected readonly citas = inject(Citas);
+  protected readonly directorio = inject(Directorio);
   private readonly auth = inject(Autenticacion);
   private readonly avisos = inject(Avisos);
 
@@ -25,6 +27,7 @@ export class Reservar {
   telefono = signal(this.auth.sesion()?.telefono ?? '');
   fecha = signal('');
   hora = signal('');
+  personalId = signal<number | null>(null);
   error = signal('');
 
   protected readonly misCitas = computed(() =>
@@ -64,23 +67,32 @@ export class Reservar {
       this.error.set('Elige una hora');
       return;
     }
+    const personal = this.directorio.integrantes().find((p) => p.id === this.personalId());
+    if (!personal) {
+      this.error.set('Elige el personal que te atenderá');
+      return;
+    }
 
-    this.citas.confirmar({
-      nombre: this.nombre().trim(),
-      telefono: this.telefono().trim(),
-      correo: this.auth.sesion()?.email ?? '',
-      fecha: this.fecha(),
-      hora: this.hora(),
-    }).subscribe((fallo) => {
-      if (fallo) {
-        this.error.set(fallo);
-        return;
-      }
+    this.citas
+      .confirmar({
+        nombre: this.nombre().trim(),
+        telefono: this.telefono().trim(),
+        correo: this.auth.sesion()?.email ?? '',
+        fecha: this.fecha(),
+        hora: this.hora(),
+        personalId: personal.id,
+      })
+      .subscribe((fallo) => {
+        if (fallo) {
+          this.error.set(fallo);
+          return;
+        }
 
-      this.avisos.mostrar('🎉 ¡Cita agendada! Te esperamos');
-      this.fecha.set('');
-      this.hora.set('');
-      this.error.set('');
-    });
+        this.avisos.mostrar('🎉 ¡Cita agendada! Te esperamos');
+        this.fecha.set('');
+        this.hora.set('');
+        this.personalId.set(null);
+        this.error.set('');
+      });
   }
 }

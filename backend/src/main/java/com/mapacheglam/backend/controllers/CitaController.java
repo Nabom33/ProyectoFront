@@ -1,11 +1,9 @@
 package com.mapacheglam.backend.controllers;
 
-import com.mapacheglam.backend.models.Cabina;
 import com.mapacheglam.backend.models.Cita;
 import com.mapacheglam.backend.models.Cliente;
 import com.mapacheglam.backend.models.Cosmetologo;
 import com.mapacheglam.backend.models.Facial;
-import com.mapacheglam.backend.repositories.CabinaRepository;
 import com.mapacheglam.backend.repositories.CitaRepository;
 import com.mapacheglam.backend.repositories.ClienteRepository;
 import com.mapacheglam.backend.repositories.CosmetologoRepository;
@@ -15,7 +13,6 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -49,7 +46,6 @@ public class CitaController {
     private final ClienteRepository clienteRepository;
     private final CosmetologoRepository cosmetologoRepository;
     private final FacialRepository facialRepository;
-    private final CabinaRepository cabinaRepository;
     private final SimpMessagingTemplate messagingTemplate;
 
     public CitaController(
@@ -57,13 +53,11 @@ public class CitaController {
             ClienteRepository clienteRepository,
             CosmetologoRepository cosmetologoRepository,
             FacialRepository facialRepository,
-            CabinaRepository cabinaRepository,
             SimpMessagingTemplate messagingTemplate) {
         this.citaRepository = citaRepository;
         this.clienteRepository = clienteRepository;
         this.cosmetologoRepository = cosmetologoRepository;
         this.facialRepository = facialRepository;
-        this.cabinaRepository = cabinaRepository;
         this.messagingTemplate = messagingTemplate;
     }
 
@@ -90,32 +84,33 @@ public class CitaController {
                     .body(Map.of("mensaje", "No se encontró una cuenta para el correo de la cita."));
         }
 
-        Cosmetologo cosmetologo = cosmetologoRepository.findAll().stream().findFirst().orElse(null);
-        Cabina cabina = cabinaRepository.findAll().stream().findFirst().orElse(null);
-        Facial facial = facialRepository.findAll().stream().findFirst().orElse(null);
-        if (cosmetologo == null || cabina == null || facial == null) {
+        Cosmetologo cosmetologo = cosmetologoRepository.findById(solicitud.personalId()).orElse(null);
+        List<Facial> facialesSeleccionados = facialRepository.findAll().stream()
+                .filter(facial -> !Boolean.FALSE.equals(facial.getActivo()))
+                .filter(facial -> solicitud.servicioIds().contains(facial.getId()))
+                .toList();
+        if (cosmetologo == null || cosmetologo.getCabina() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("mensaje", "Configura al menos una cosmetóloga, cabina y servicio antes de agendar."));
+                    .body(Map.of("mensaje", "La cosmetóloga seleccionada no tiene una cabina configurada."));
+        }
+        if (facialesSeleccionados.size() != solicitud.servicioIds().size()) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("mensaje", "Uno o más servicios ya no están disponibles."));
         }
 
         Cita cita = new Cita();
         cita.setCliente(cliente);
         cita.setCosmetologo(cosmetologo);
-        cita.setCabina(cabina);
-        cita.setFacial(facial);
+        cita.setCabina(cosmetologo.getCabina());
+        cita.setFacial(facialesSeleccionados.get(0));
         cita.setFechaHora(fechaHora);
         cita.setEstado("Pendiente");
         cita.setNombreCliente(solicitud.nombre().trim());
         cita.setTelefonoCliente(solicitud.telefono().trim());
-        List<String> servicios = solicitud.servicios().stream()
-                .map(String::trim)
-                .filter(servicio -> !servicio.isEmpty())
-                .toList();
-        if (servicios.isEmpty()) {
-            return ResponseEntity.badRequest().body(Map.of("mensaje", "Selecciona al menos un servicio."));
-        }
-        cita.setServicios(servicios);
-        cita.setTotal(solicitud.total());
+        cita.setServicios(facialesSeleccionados.stream().map(Facial::getNombreFacial).toList());
+        cita.setTotal(facialesSeleccionados.stream()
+                .map(Facial::getPrecio)
+                .reduce(BigDecimal.ZERO, BigDecimal::add));
 
         Cita guardada = citaRepository.save(cita);
         messagingTemplate.convertAndSend("/topic/citas", "Nueva cita agendada para " + cliente.getEmail());
@@ -151,6 +146,7 @@ public class CitaController {
                 cita.getCliente().getEmail(),
                 fechaHora.toLocalDate().toString(),
                 fechaHora.toLocalTime().format(DateTimeFormatter.ofPattern("HH:mm")),
+                cita.getCosmetologo().getNombre(),
                 cita.getServicios() == null ? List.of() : cita.getServicios(),
                 cita.getTotal() == null ? BigDecimal.ZERO : cita.getTotal(),
                 cita.getEstado());
@@ -162,8 +158,8 @@ public class CitaController {
             @NotBlank @Email String correo,
             @NotNull LocalDate fecha,
             @NotNull LocalTime hora,
-            @NotEmpty List<@NotBlank String> servicios,
-            @NotNull @PositiveOrZero BigDecimal total) {
+            @NotNull Long personalId,
+            @NotEmpty List<@NotNull Long> servicioIds) {
     }
 
     public record CambioEstado(@NotBlank String estado) {
@@ -176,6 +172,7 @@ public class CitaController {
             String correo,
             String fecha,
             String hora,
+            String personal,
             List<String> servicios,
             BigDecimal total,
             String estado) {

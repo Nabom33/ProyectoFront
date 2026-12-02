@@ -4,35 +4,103 @@ import { Observable, catchError, map, of, tap } from 'rxjs';
 import { Cabina, Cliente, Integrante, NotaPiel } from '../modelos/equipo';
 import { environment } from '../../environments/environment';
 
-/**
- * Datos de EJEMPLO que representan las tablas cabinas, clientes, personal y cliente_cosmetologo.
- * Cuando exista la API, cada signal se llena con HttpClient en lugar de estos arreglos.
- */
+interface CabinaApi {
+  id: number;
+  nombre: string;
+  direccion: string;
+  telefono?: string;
+  latitud?: number;
+  longitud?: number;
+}
+
+interface PersonalApi {
+  id: number;
+  nombre: string;
+  email: string;
+  tipoUsuario: string;
+  experiencia: number;
+  especialidadFacial: string;
+  cabina?: { id: number };
+}
+
+interface ClienteApi extends Omit<Cliente, 'password'> {}
+
 @Injectable({ providedIn: 'root' })
 export class Directorio {
   private readonly http = inject(HttpClient);
   private readonly apiClientes = `${environment.apiURL}/clientes`;
+  private readonly apiCosmetologos = `${environment.apiURL}/cosmetologos`;
+  private readonly apiCabinas = `${environment.apiURL}/cabinas`;
 
-  readonly cabinas = signal<Cabina[]>([
-    { id: 1, nombre: 'Mapache Glam Centro', direccion: 'Av. Principal 123, Centro', telefono: '5512345678', latitud: 19.4326, longitud: -99.1332 },
-    { id: 2, nombre: 'Mapache Glam Norte', direccion: 'Calle Jazmín 45, Col. Norte', telefono: '5587654321', latitud: 19.4500, longitud: -99.1400 },
-  ]);
-
-  readonly integrantes = signal<Integrante[]>([
-    { id: 1, nombre: 'Valeria', apellidos: 'Núñez', email: 'valeria@mapacheglam.com', tipoUsuario: 'ADMIN', cabinaId: 1, especialidad: 'Dirección y asesoría de skincare', bio: 'Fundadora de Mapache Glam. Le apasiona que cada persona conozca su piel.', emoji: '👑' },
-    { id: 2, nombre: 'Sofía', apellidos: 'Ramírez', email: 'sofia@mapacheglam.com', tipoUsuario: 'ADMIN', cabinaId: 1, especialidad: 'Limpiezas faciales profundas', bio: 'Manos suaves y mucha paciencia. Experta en piel sensible.', emoji: '🌸' },
-    { id: 3, nombre: 'Camila', apellidos: 'Torres', email: 'camila@mapacheglam.com', tipoUsuario: 'COSMETOLOGA', cabinaId: 2, especialidad: 'Tratamientos antiacné y antimanchas', bio: 'Si hay un brote que resolver, ella tiene el protocolo.', emoji: '🧴' },
-    { id: 4, nombre: 'Regina', apellidos: 'Díaz', email: 'regina@mapacheglam.com', tipoUsuario: 'COSMETOLOGA', cabinaId: 2, especialidad: 'Mascarillas y masaje facial', bio: 'Convierte cada cita en un momento de spa.', emoji: '💆‍♀️' },
-  ]);
-
-  readonly clientes = signal<Cliente[]>([
-    { id: 1, nombre: 'Ana', apellidos: 'Pérez', email: 'ana@demo.com', telefono: '5511112222', tipoPiel: 'Mixta' },
-    { id: 2, nombre: 'Lucía', apellidos: 'Gómez', email: 'lucia@demo.com', telefono: '5533334444', tipoPiel: 'Sensible' },
-  ]);
+  readonly cabinas = signal<Cabina[]>([]);
+  readonly integrantes = signal<Integrante[]>([]);
+  readonly clientes = signal<Cliente[]>([]);
+  readonly cargandoIntegrantes = signal(true);
+  readonly errorIntegrantes = signal<string | null>(null);
 
   readonly notas = signal<NotaPiel[]>([
     { clienteId: 1, cosmetologoId: 2, notas: 'Zona T grasa, mejillas normales. Responde bien a la arcilla rosa.' },
   ]);
+
+  constructor() {
+    this.cargarCabinas();
+    this.cargarIntegrantes();
+    this.cargarClientes();
+  }
+
+  private cargarCabinas(): void {
+    this.http.get<CabinaApi[]>(this.apiCabinas).subscribe({
+      next: (cabinas) => this.cabinas.set(cabinas.map((cabina) => ({
+        id: cabina.id,
+        nombre: cabina.nombre,
+        direccion: cabina.direccion,
+        telefono: cabina.telefono ?? '',
+        latitud: cabina.latitud ?? 0,
+        longitud: cabina.longitud ?? 0,
+      }))),
+      error: (error: unknown) => console.error('Error al cargar cabinas:', error),
+    });
+  }
+
+  private cargarIntegrantes(): void {
+    this.http.get<PersonalApi[]>(this.apiCosmetologos).subscribe({
+      next: (personal) => {
+        this.integrantes.set(personal.map((persona) => ({
+          id: persona.id,
+          nombre: persona.nombre,
+          apellidos: '',
+          email: persona.email,
+          tipoUsuario: persona.tipoUsuario,
+          cabinaId: persona.cabina?.id ?? 0,
+          especialidad: persona.especialidadFacial,
+          bio: `${persona.experiencia} años de experiencia`,
+          emoji: persona.tipoUsuario === 'ADMIN' ? '👑' : '🌸',
+        })));
+        this.errorIntegrantes.set(
+          personal.length === 0 ? 'Aún no hay personal registrado en el backend.' : null,
+        );
+        this.cargandoIntegrantes.set(false);
+      },
+      error: (error: unknown) => {
+        console.error('Error al cargar cosmetólogas:', error);
+        this.integrantes.set([]);
+        this.errorIntegrantes.set(this.mensajeError(error, 'No se pudo cargar el personal.'));
+        this.cargandoIntegrantes.set(false);
+      },
+    });
+  }
+
+  private cargarClientes(): void {
+    this.http.get<ClienteApi[]>(this.apiClientes).subscribe({
+      next: (clientes) => this.clientes.set(clientes.map((cliente) => ({
+        ...cliente,
+        telefono: cliente.telefono ?? '',
+        tipoPiel: cliente.tipoPiel ?? 'Normal',
+        password: '',
+      }))),
+      error: (error: unknown) => console.error('Error al cargar clientes:', error),
+    });
+  }
 
   cabinaDe(id: number | undefined): Cabina | undefined {
     return this.cabinas().find((c) => c.id === id);
@@ -69,6 +137,18 @@ export class Directorio {
         ),
       ),
     );
+  }
+
+  private mensajeError(error: unknown, predeterminado: string): string {
+    if (error instanceof HttpErrorResponse && error.status === 0) {
+      return 'No se pudo conectar con el backend. Verifica que esté iniciado.';
+    }
+
+    if (error instanceof HttpErrorResponse && typeof error.error?.mensaje === 'string') {
+      return error.error.mensaje;
+    }
+
+    return predeterminado;
   }
 
   notaDe(clienteId: number): string {

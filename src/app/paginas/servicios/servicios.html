@@ -1,42 +1,90 @@
 @if (auth.esAdmin()) {
   <section class="seccion contenedor">
     <app-tablas />
+
+    <section class="card-ventas">
+      <div class="encabezado-ventas">
+        <h3>Servicios más vendidos</h3>
+        <div class="filtros-periodo">
+          <button
+            type="button"
+            [class.activo]="periodo() === 'semana'"
+            (click)="cambiarPeriodo('semana')"
+          >
+            Semana
+          </button>
+          <button
+            type="button"
+            [class.activo]="periodo() === 'mes'"
+            (click)="cambiarPeriodo('mes')"
+          >
+            Mes
+          </button>
+          <button
+            type="button"
+            [class.activo]="periodo() === 'anio'"
+            (click)="cambiarPeriodo('anio')"
+          >
+            Año
+          </button>
+        </div>
+      </div>
+
+      <div class="contenedor-canvas">
+        <canvas #canvasVentas></canvas>
+      </div>
+    </section>
   </section>
 } @else {
-<section class="seccion contenedor">
-  <h2 class="titulo-seccion">Nuestros servicios</h2>
-  <p class="subtitulo">Elige lo que tu piel necesita y agrégalo a tu cita 💗</p>
-
-  <div class="buscador">
-    <input
-      type="search"
-      name="busqueda"
-      placeholder="🔍 Buscar mascarilla, limpieza, tratamiento…"
-      [(ngModel)]="catalogo.busqueda"
-    />
-  </div>
-
-  <div class="filtros">
-    @for (c of catalogo.categorias; track c) {
-      <button class="chip" [class.activo]="catalogo.categoriaActiva() === c" (click)="catalogo.categoriaActiva.set(c)">
-        {{ c }}
-      </button>
+  <section class="seccion contenedor">
+    <h2 class="titulo-seccion">Nuestros servicios</h2>
+    <p class="subtitulo">Elige lo que tu piel necesita y agrégalo a tu cita 💗</p>
+    @if (catalogo.cargando()) {
+      <p class="resultados">Cargando servicios…</p>
     }
-  </div>
-
-  <p class="resultados">
-    {{ catalogo.filtrados().length }} {{ catalogo.filtrados().length === 1 ? 'servicio' : 'servicios' }}
-  </p>
-
-  <div class="rejilla">
-    @for (s of catalogo.filtrados(); track s.id) {
-      <app-tarjeta-servicio [servicio]="s" />
-    } @empty {
-      <div class="vacio">
-        <span>🦝</span>
-        <p>No encontramos nada con esa búsqueda. ¡Prueba otra palabra!</p>
-      </div>
+    @if (catalogo.errorCarga()) {
+      <p class="error" role="alert">{{ catalogo.errorCarga() }}</p>
     }
-  </div>
-</section>
+    @if (citas.error()) {
+      <p class="error" role="alert">{{ citas.error() }}</p>
+    }
+
+    <div class="buscador">
+      <input
+        type="search"
+        name="busqueda"
+        placeholder="🔍 Buscar mascarilla, limpieza, tratamiento…"
+        [(ngModel)]="catalogo.busqueda"
+      />
+    </div>
+
+    <div class="filtros">
+      @for (c of catalogo.categorias; track c) {
+        <button
+          type="button"
+          class="chip"
+          [class.activo]="catalogo.categoriaActiva() === c"
+          (click)="catalogo.categoriaActiva.set(c)"
+        >
+          {{ c }}
+        </button>
+      }
+    </div>
+
+    <p class="resultados">
+      {{ catalogo.filtrados().length }}
+      {{ catalogo.filtrados().length === 1 ? 'servicio' : 'servicios' }}
+    </p>
+
+    <div class="rejilla">
+      @for (s of catalogo.filtrados(); track s.id) {
+        <app-tarjeta-servicio [servicio]="s" />
+      } @empty {
+        <div class="vacio">
+          <span>🦝</span>
+          <p>No encontramos nada con esa búsqueda. ¡Prueba otra palabra!</p>
+        </div>
+      }
+    </div>
+  </section>
 }

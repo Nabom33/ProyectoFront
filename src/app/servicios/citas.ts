@@ -1,10 +1,9 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Cita, EstadoCita } from '../modelos/cita';
 import { Servicio } from '../modelos/servicio';
 import { Websocket } from './websocket';
 import { environment } from '../../environments/environment';
-import { HttpErrorResponse } from '@angular/common/http';
 import { Observable, catchError, map, of, tap } from 'rxjs';
 
 export interface DatosCita {
@@ -13,6 +12,7 @@ export interface DatosCita {
   correo: string;
   fecha: string;
   hora: string;
+  personalId: number;
 }
 
 @Injectable({
@@ -53,7 +53,6 @@ export class Citas {
       },
     });
   }
-
   deCliente(correo: string): Cita[] {
     return this.agendadas().filter((c) => c.correo.toLowerCase() === correo.toLowerCase());
   }
@@ -78,8 +77,7 @@ export class Citas {
   confirmar(datos: DatosCita): Observable<string | null> {
     const payload = {
       ...datos,
-      servicios: this._seleccion().map((s) => s.nombre),
-      total: this.total(),
+      servicioIds: this._seleccion().map((servicio) => servicio.id),
     };
 
     return this.http.post<Cita>(this.apiUrl, payload).pipe(

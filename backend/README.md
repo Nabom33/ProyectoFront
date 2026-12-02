@@ -8,14 +8,18 @@
 
 ## Configuración
 
-Crear la base de datos `mapache_glam` y configurar estas variables de entorno antes de iniciar Spring Boot:
+Crear la base de datos `mapache_glam` y definir la contraseña de MySQL **en la misma terminal** desde la que se inicia Spring Boot. No compartas ni guardes la contraseña en el repositorio.
+
+En CMD:
+
+```cmd
+set "DB_PASSWORD=TU_CLAVE_DE_MYSQL"
+```
+
+En PowerShell:
 
 ```powershell
-$env:DB_HOST = "localhost:3306"
-$env:DB_NAME = "mapache_glam"
-$env:DB_USER = "root"
-$env:DB_PASSWORD = "<contraseña de MySQL>"
-$env:APP_CORS_ORIGIN = "http://localhost:4200"
+$env:DB_PASSWORD = "TU_CLAVE_DE_MYSQL"
 ```
 
 Iniciar la API desde esta carpeta:
@@ -25,6 +29,8 @@ Iniciar la API desde esta carpeta:
 ```
 
 La API escucha en `http://localhost:8080`. Hibernate actualiza las tablas existentes; antes de aceptar citas se necesita al menos una cabina, cosmetóloga y servicio facial en la base de datos. Se pueden registrar mediante `POST /api/cabinas`, `POST /api/cosmetologos` y `POST /api/faciales`.
+
+El usuario predeterminado es `root`; puedes cambiarlo con `DB_USER`. Si aparece `using password: NO`, la variable no está definida en esa terminal. Si aparece `using password: YES`, revisa que sea la contraseña de MySQL. Si el error indica que no puede conectarse a `localhost:3306`, inicia el servicio de MySQL.
 
 ## Frontend
 
