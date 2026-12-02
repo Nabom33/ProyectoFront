@@ -3,7 +3,6 @@
   <p class="subtitulo">Cuéntanos cuándo quieres venir y nosotras nos encargamos del resto</p>
 
   <div class="columnas">
-    <!-- Formulario -->
     <form class="tarjeta" (ngSubmit)="confirmar()">
       <h3>Tus datos</h3>
 
@@ -93,4 +92,33 @@
       }
     </div>
   }
+
+  <!-- Horas pico por día -->
+  <div class="card-pico" appReveal>
+    <div class="encabezado-pico">
+      <div>
+        <h3 class="titulo-seccion">Horas pico de ocupación</h3>
+        <p>Consulta qué tan concurrida está la cabina según el día de la semana</p>
+      </div>
+      <div class="selector-dia">
+        <label for="diaGrafica">Ver día:</label>
+        <select
+          id="diaGrafica"
+          name="diaGrafica"
+          [ngModel]="diaSeleccionado()"
+          (ngModelChange)="cambiarDia($event)"
+        >
+          <option value="lunes">Lunes</option>
+          <option value="martes">Martes</option>
+          <option value="miercoles">Miércoles</option>
+          <option value="jueves">Jueves</option>
+          <option value="viernes">Viernes</option>
+          <option value="sabado">Sábado</option>
+        </select>
+      </div>
+    </div>
+    <div class="contenedor-grafica-pico">
+      <canvas #canvasHorasPico></canvas>
+    </div>
+  </div>
 </section>

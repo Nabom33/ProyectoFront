@@ -1,5 +1,5 @@
 .columnas { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1.6rem; align-items: start; }
-.tarjeta:hover { transform: none; } /* en esta página las tarjetas no "saltan" */
+.tarjeta:hover { transform: none; }
 
 .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .confirmar { width: 100%; justify-content: center; margin-top: 1.4rem; }
@@ -39,7 +39,67 @@
 .lista-servicios { color: var(--texto-suave); font-size: .85rem; }
 .cita-derecha { display: flex; align-items: center; gap: 1rem; }
 
+.card-pico {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 1.75rem;
+  box-shadow: var(--sombra);
+  margin-top: 2rem;
+}
+
+.encabezado-pico {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.encabezado-pico p {
+  color: var(--texto-suave);
+  font-size: 0.95rem;
+  margin-top: 0.35rem;
+}
+
+.selector-dia {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+.selector-dia select {
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid #e5b8d0;
+  background: #fff5fa;
+  color: #4a2c3d;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.contenedor-grafica-pico {
+  position: relative;
+  height: 280px;
+  width: 100%;
+}
+
 @media (max-width: 800px) {
   .columnas { grid-template-columns: 1fr; }
   .resumen { position: static; }
+  .fila { grid-template-columns: 1fr; }
+  .encabezado-pico { justify-content: center; text-align: center; }
+}
+
+@media (max-width: 600px) {
+  .card-pico {
+    padding: 1.15rem;
+    border-radius: 16px;
+  }
+
+  .contenedor-grafica-pico {
+    height: 230px;
+  }
 }
