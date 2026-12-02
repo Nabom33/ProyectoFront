@@ -49,4 +49,7 @@
       }
     </div>
   </div>
+  @if (citas.error()) {
+    <p class="error" role="alert">{{ citas.error() }}</p>
+  }
 </section>

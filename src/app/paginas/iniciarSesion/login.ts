@@ -29,6 +29,10 @@ export class Login {
   telefono = signal('');
   tipoPiel = signal('Normal');
 
+  // Campos para registro de cosmetólogos (equipo)
+  especialidadFacial = signal('Limpieza facial profunda');
+  experiencia = signal(1);
+
   protected readonly tiposPiel = ['Normal', 'Seca', 'Grasa', 'Mixta', 'Sensible'];
 
   cambiarRol(rol: Rol): void {
@@ -44,7 +48,7 @@ export class Login {
 
   enviar(): void {
     this.error.set('');
-    const creando = this.modo() === 'crear' && this.rol() === 'cliente';
+    const creando = this.modo() === 'crear';
 
     if (!/^\S+@\S+\.\S+$/.test(this.email().trim())) {
       this.error.set('Escribe un correo válido');
@@ -54,41 +58,69 @@ export class Login {
       this.error.set('La contraseña debe tener al menos 6 caracteres');
       return;
     }
+
     if (creando) {
-      if (this.nombre().trim().length < 2 || this.apellidos().trim().length < 2) {
-        this.error.set('Escribe tu nombre y apellidos');
-        return;
-      }
-      if (!/^\d{10}$/.test(this.telefono().trim())) {
-        this.error.set('Tu teléfono debe tener 10 dígitos');
-        return;
+      if (this.rol() === 'cliente') {
+        if (this.nombre().trim().length < 2 || this.apellidos().trim().length < 2) {
+          this.error.set('Escribe tu nombre y apellidos');
+          return;
+        }
+        if (!/^\d{10}$/.test(this.telefono().trim())) {
+          this.error.set('Tu teléfono debe tener 10 dígitos');
+          return;
+        }
+      } else {
+        if (this.nombre().trim().length < 2) {
+          this.error.set('Escribe el nombre del especialista');
+          return;
+        }
+        if (this.especialidadFacial().trim().length < 3) {
+          this.error.set('Escribe una especialidad facial');
+          return;
+        }
+        if (this.experiencia() < 1) {
+          this.error.set('La experiencia debe ser de al menos 1 año');
+          return;
+        }
       }
     }
 
-    const fallo = creando
-      ? this.auth.registrar({
-          nombre: this.nombre().trim(),
-          apellidos: this.apellidos().trim(),
-          email: this.email().trim(),
-          telefono: this.telefono().trim(),
-          password: this.password(),
-          tipoPiel: this.tipoPiel(),
-        })
+    const peticion$ = creando
+      ? this.rol() === 'cliente'
+        ? this.auth.registrar({
+            nombre: this.nombre().trim(),
+            apellidos: this.apellidos().trim(),
+            email: this.email().trim(),
+            telefono: this.telefono().trim(),
+            password: this.password(),
+            tipoPiel: this.tipoPiel(),
+          })
+        : this.auth.registrarPersonal({
+            nombre: this.nombre().trim(),
+            email: this.email().trim(),
+            password: this.password(),
+            especialidadFacial: this.especialidadFacial().trim(),
+            experiencia: Number(this.experiencia()),
+          })
       : this.auth.iniciar({ email: this.email(), password: this.password() }, this.rol());
 
-    if (fallo) {
-      this.error.set(fallo);
-      return;
-    }
+    peticion$.subscribe({
+      next: (fallo) => {
+        if (fallo) {
+          this.error.set(fallo);
+          return;
+        }
 
-    this.avisos.mostrar(`💗 ¡Hola, ${this.auth.sesion()?.nombre}!`);
-    this.router.navigateByUrl(this.destino());
+        this.avisos.mostrar(`💗 ¡Hola, ${this.auth.sesion()?.nombre}!`);
+        this.router.navigateByUrl(this.destino());
+      },
+      error: () => this.error.set('No se pudo completar la solicitud. Inténtalo de nuevo.'),
+    });
   }
 
   private destino(): string {
     if (this.auth.esPersonal()) return '/panel';
     const volver = this.ruta.snapshot.queryParamMap.get('volver');
-    // Solo rutas internas (evita redirecciones a otros sitios)
     return volver && volver.startsWith('/') && !volver.startsWith('//') ? volver : '/cuenta';
   }
 }

@@ -14,7 +14,7 @@ public class Pago {
     private Long id;
 
     private BigDecimal monto;
-    private String metodoPago; // Forma de pago 
+    private String metodoPago;
     private String estadoPago = "PAGADO";
     private LocalDateTime fechaPago = LocalDateTime.now();
 

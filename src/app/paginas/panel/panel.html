@@ -1,5 +1,8 @@
 <section class="seccion contenedor">
   <h2 class="titulo-seccion">Panel del equipo 🌸</h2>
+  @if (citas.error()) {
+    <p class="error" role="alert">{{ citas.error() }}</p>
+  }
   <p class="subtitulo">
     {{ auth.sesion()?.nombre }} · {{ esAdmin() ? 'Directora' : 'Cosmetóloga' }}
     @if (cabina()) { · {{ cabina()?.nombre }} }

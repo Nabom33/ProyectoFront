@@ -71,10 +71,16 @@ export class Reservar {
       correo: this.auth.sesion()?.email ?? '',
       fecha: this.fecha(),
       hora: this.hora(),
+    }).subscribe((fallo) => {
+      if (fallo) {
+        this.error.set(fallo);
+        return;
+      }
+
+      this.avisos.mostrar('🎉 ¡Cita agendada! Te esperamos');
+      this.fecha.set('');
+      this.hora.set('');
+      this.error.set('');
     });
-    this.avisos.mostrar('🎉 ¡Cita agendada! Te esperamos');
-    this.fecha.set('');
-    this.hora.set('');
-    this.error.set('');
   }
 }

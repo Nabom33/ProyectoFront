@@ -1,12 +1,18 @@
-import { Service, signal } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Injectable, inject, signal } from '@angular/core';
+import { Observable, catchError, map, of, tap } from 'rxjs';
 import { Cabina, Cliente, Integrante, NotaPiel } from '../modelos/equipo';
+import { environment } from '../../environments/environment';
 
 /**
  * Datos de EJEMPLO que representan las tablas cabinas, clientes, personal y cliente_cosmetologo.
  * Cuando exista la API, cada signal se llena con HttpClient en lugar de estos arreglos.
  */
-@Service()
+@Injectable({ providedIn: 'root' })
 export class Directorio {
+  private readonly http = inject(HttpClient);
+  private readonly apiClientes = `${environment.apiURL}/clientes`;
+
   readonly cabinas = signal<Cabina[]>([
     { id: 1, nombre: 'Mapache Glam Centro', direccion: 'Av. Principal 123, Centro', telefono: '5512345678', latitud: 19.4326, longitud: -99.1332 },
     { id: 2, nombre: 'Mapache Glam Norte', direccion: 'Calle Jazmín 45, Col. Norte', telefono: '5587654321', latitud: 19.4500, longitud: -99.1400 },
@@ -20,8 +26,8 @@ export class Directorio {
   ]);
 
   readonly clientes = signal<Cliente[]>([
-    { id: 1, nombre: 'Ana', apellidos: 'Pérez', email: 'ana@demo.com', telefono: '5511112222', password: 'demo1234', tipoPiel: 'Mixta' },
-    { id: 2, nombre: 'Lucía', apellidos: 'Gómez', email: 'lucia@demo.com', telefono: '5533334444', password: 'demo1234', tipoPiel: 'Sensible' },
+    { id: 1, nombre: 'Ana', apellidos: 'Pérez', email: 'ana@demo.com', telefono: '5511112222', tipoPiel: 'Mixta' },
+    { id: 2, nombre: 'Lucía', apellidos: 'Gómez', email: 'lucia@demo.com', telefono: '5533334444', tipoPiel: 'Sensible' },
   ]);
 
   readonly notas = signal<NotaPiel[]>([
@@ -32,6 +38,16 @@ export class Directorio {
     return this.cabinas().find((c) => c.id === id);
   }
 
+  sincronizarCliente(cliente: Omit<Cliente, 'password'>): void {
+    const actualizado: Cliente = { ...cliente, password: '' };
+    this.clientes.update((lista) => {
+      const existe = lista.some((actual) => actual.id === actualizado.id);
+      return existe
+        ? lista.map((actual) => (actual.id === actualizado.id ? actualizado : actual))
+        : [...lista, actualizado];
+    });
+  }
+
   agregarCliente(datos: Omit<Cliente, 'id'>): Cliente {
     const lista = this.clientes();
     const nuevo: Cliente = { id: lista.length === 0 ? 1 : Math.max(...lista.map((c) => c.id)) + 1, ...datos };
@@ -39,8 +55,20 @@ export class Directorio {
     return nuevo;
   }
 
-  actualizarTipoPiel(id: number, tipoPiel: string): void {
-    this.clientes.update((lista) => lista.map((c) => (c.id === id ? { ...c, tipoPiel } : c)));
+  actualizarTipoPiel(id: number, tipoPiel: string): Observable<string | null> {
+    return this.http.put<{ tipoPiel: string }>(`${this.apiClientes}/${id}/tipo-piel`, { tipoPiel }).pipe(
+      tap(() => {
+        this.clientes.update((lista) => lista.map((c) => (c.id === id ? { ...c, tipoPiel } : c)));
+      }),
+      map(() => null),
+      catchError((error: unknown) =>
+        of(
+          error instanceof HttpErrorResponse && error.status === 0
+            ? 'No se pudo conectar con el servidor.'
+            : 'No se pudo actualizar el tipo de piel.',
+        ),
+      ),
+    );
   }
 
   notaDe(clienteId: number): string {

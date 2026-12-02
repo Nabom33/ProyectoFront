@@ -1,7 +1,7 @@
-import { Service, signal } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 
 /** Mensajes flotantes (toast) que desaparecen solos. */
-@Service()
+@Injectable({ providedIn: 'root' })
 export class Avisos {
   readonly mensaje = signal('');
   private temporizador?: ReturnType<typeof setTimeout>;

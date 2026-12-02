@@ -1,10 +1,10 @@
-import { Service, inject } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Servicio } from '../modelos/servicio';
 
-@Service()
+@Injectable({ providedIn: 'root' })
 export class TablaServicios {
   private http = inject(HttpClient);
   private url = `${environment.apiURL}/Servicios`;

@@ -1,10 +1,10 @@
 import { HttpClient } from '@angular/common/http';
-import { Service, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Servicio } from '../modelos/servicio';
 import { API_URL, USAR_API } from './api';
 
-@Service()
+@Injectable({ providedIn: 'root' })
 export class Catalogo {
   private readonly http = inject(HttpClient);
 

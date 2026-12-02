@@ -1,6 +1,11 @@
-import { Service, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { Cita, EstadoCita } from '../modelos/cita';
 import { Servicio } from '../modelos/servicio';
+import { Websocket } from './websocket';
+import { environment } from '../../environments/environment';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Observable, catchError, map, of, tap } from 'rxjs';
 
 export interface DatosCita {
   nombre: string;
@@ -10,21 +15,44 @@ export interface DatosCita {
   hora: string;
 }
 
-const hoy = new Date().toISOString().split('T')[0];
-
-@Service()
+@Injectable({
+  providedIn: 'root'
+})
 export class Citas {
+  private http = inject(HttpClient);
+  private wsService = inject(Websocket);
+  private readonly apiUrl = `${environment.apiURL}/citas`;
+
   private readonly _seleccion = signal<Servicio[]>([]);
   readonly seleccion = this._seleccion.asReadonly();
 
   readonly total = computed(() => this._seleccion().reduce((suma, s) => suma + s.precio, 0));
   readonly duracion = computed(() => this._seleccion().reduce((suma, s) => suma + s.duracion, 0));
 
-  /** Todas las citas (el personal las ve todas; cada cliente solo las suyas). Citas de ejemplo para la demo. */
-  readonly agendadas = signal<Cita[]>([
-    { id: 1, nombre: 'Ana Pérez', telefono: '5511112222', correo: 'ana@demo.com', fecha: hoy, hora: '11:00', servicios: ['Limpieza facial profunda'], total: 450, estado: 'Confirmada' },
-    { id: 2, nombre: 'Lucía Gómez', telefono: '5533334444', correo: 'lucia@demo.com', fecha: hoy, hora: '16:00', servicios: ['Mascarilla de rosas', 'Masaje facial relajante'], total: 470, estado: 'Pendiente' },
-  ]);
+  readonly agendadas = signal<Cita[]>([]);
+  readonly error = signal<string | null>(null);
+
+  constructor() {
+    this.cargarCitas();
+    this.wsService.conectar();
+
+    this.wsService.mensajesRecibidos$.subscribe(() => {
+      this.cargarCitas();
+    });
+  }
+
+  cargarCitas(): void {
+    this.http.get<Cita[]>(this.apiUrl).subscribe({
+      next: (citas) => {
+        this.agendadas.set(citas);
+        this.error.set(null);
+      },
+      error: (err: unknown) => {
+        console.error('Error al cargar citas desde Spring Boot:', err);
+        this.error.set(this.mensajeError(err, 'No se pudieron cargar las citas.'));
+      },
+    });
+  }
 
   deCliente(correo: string): Cita[] {
     return this.agendadas().filter((c) => c.correo.toLowerCase() === correo.toLowerCase());
@@ -34,7 +62,6 @@ export class Citas {
     return this._seleccion().some((s) => s.id === id);
   }
 
-  /** Agrega el servicio si no está, lo quita si ya estaba. Devuelve true si quedó agregado. */
   alternar(servicio: Servicio): boolean {
     if (this.estaSeleccionado(servicio.id)) {
       this._seleccion.update((lista) => lista.filter((s) => s.id !== servicio.id));
@@ -48,24 +75,58 @@ export class Citas {
     this._seleccion.update((lista) => lista.filter((s) => s.id !== id));
   }
 
-  confirmar(datos: DatosCita): void {
-    const lista = this.agendadas();
-    const nueva: Cita = {
-      id: lista.length === 0 ? 1 : Math.max(...lista.map((c) => c.id)) + 1,
+  confirmar(datos: DatosCita): Observable<string | null> {
+    const payload = {
       ...datos,
       servicios: this._seleccion().map((s) => s.nombre),
       total: this.total(),
-      estado: 'Pendiente',
     };
-    this.agendadas.update((l) => [...l, nueva]);
-    this._seleccion.set([]);
+
+    return this.http.post<Cita>(this.apiUrl, payload).pipe(
+      tap((nuevaCita) => {
+        this.agendadas.update((lista) => [...lista, nuevaCita]);
+        this._seleccion.set([]);
+        this.error.set(null);
+      }),
+      map(() => null),
+      catchError((err: unknown) => {
+        console.error('Error al guardar la cita en MySQL:', err);
+        return of(this.mensajeError(err, 'No se pudo guardar la cita.'));
+      }),
+    );
   }
 
-  cambiarEstado(id: number, estado: EstadoCita): void {
-    this.agendadas.update((lista) => lista.map((c) => (c.id === id ? { ...c, estado } : c)));
+  cambiarEstado(id: number, estado: EstadoCita): Observable<string | null> {
+    return this.http.put<Cita>(`${this.apiUrl}/${id}/estado`, { estado }).pipe(
+      tap(() => {
+        this.agendadas.update((lista) => lista.map((c) => (c.id === id ? { ...c, estado } : c)));
+        this.error.set(null);
+      }),
+      map(() => null),
+      catchError((err: unknown) => {
+        console.error('Error al actualizar estado:', err);
+        return of(this.mensajeError(err, 'No se pudo actualizar la cita.'));
+      }),
+    );
   }
 
-  cancelar(id: number): void {
-    this.cambiarEstado(id, 'Cancelada');
+  cancelar(id: number): Observable<string | null> {
+    return this.cambiarEstado(id, 'Cancelada');
+  }
+
+  private mensajeError(error: unknown, predeterminado: string): string {
+    if (error instanceof HttpErrorResponse && error.status === 0) {
+      return 'No se pudo conectar con el servidor. Verifica que el backend esté iniciado.';
+    }
+
+    if (typeof error === 'object' && error !== null && 'error' in error) {
+      const cuerpo = error.error;
+      if (typeof cuerpo === 'object' && cuerpo !== null && 'mensaje' in cuerpo
+          && typeof cuerpo.mensaje === 'string') {
+        return cuerpo.mensaje;
+      }
+    }
+
+    return error instanceof Error && error.message ? error.message : predeterminado;
   }
 }

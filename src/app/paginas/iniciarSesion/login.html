@@ -6,7 +6,6 @@
       <p>{{ rol() === 'cliente' ? 'Reserva y revisa tus citas' : 'Acceso exclusivo para el equipo' }}</p>
     </div>
 
-    <!-- Selector de tipo de acceso -->
     <div class="roles">
       <button type="button" [class.activo]="rol() === 'cliente'" (click)="cambiarRol('cliente')">💗 Soy clienta</button>
       <button type="button" [class.activo]="rol() === 'personal'" (click)="cambiarRol('personal')">🌸 Soy del equipo</button>
@@ -68,13 +67,8 @@
     }
 
     <div class="demo">
-      <strong>Datos de prueba</strong>
-      @if (rol() === 'cliente') {
-        <span>ana&#64;demo.com · demo1234</span>
-      } @else {
-        <span>sofia&#64;mapacheglam.com (admin) · equipo1234</span>
-        <span>valeria&#64;mapacheglam.com (admin) · equipo1234</span>
-      }
+      <strong>Acceso conectado al backend</strong>
+      <span>Usa una cuenta registrada en la base de datos.</span>
     </div>
   </div>
 </section>

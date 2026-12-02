@@ -6,11 +6,14 @@ import { Inicio } from './paginas/inicio/inicio';
 import { Login } from './paginas/iniciarSesion/login';
 import { Panel } from './paginas/panel/panel';
 import { Reservar } from './paginas/reservar/reservar';
+import { Ubicacion } from './paginas/ubicacion/ubicacion';
+
 import { Servicios } from './paginas/servicios/servicios';
 export const routes: Routes = [
   { path: '', component: Inicio, title: 'Mapache Glam | Inicio' },
   { path: 'servicios', component: Servicios, title: 'Mapache Glam | Servicios' },
   { path: 'equipo', component: Equipo, title: 'Mapache Glam | Nuestro equipo' },
+  { path: 'ubicacion', component: Ubicacion, title: 'Mapache Glam | Ubicación' },
   {
     path: 'login',
     component: Login,

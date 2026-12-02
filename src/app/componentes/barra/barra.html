@@ -12,8 +12,15 @@
       <a routerLink="/panel" routerLinkActive="activo" (click)="cerrar()">Panel</a>
       <a routerLink="/servicios" routerLinkActive="activo" (click)="cerrar()">Servicios</a>
     } @else {
-      <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }" (click)="cerrar()">Inicio</a>
+      <a
+        routerLink="/"
+        routerLinkActive="activo"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="cerrar()"
+        >Inicio</a
+      >
       <a routerLink="/servicios" routerLinkActive="activo" (click)="cerrar()">Servicios</a>
+      <a routerLink="/ubicacion" routerLinkActive="activo" (click)="cerrar()">Ubicación</a>
       <a routerLink="/equipo" routerLinkActive="activo" (click)="cerrar()">Equipo</a>
 
       @if (auth.esPersonal()) {
@@ -34,7 +41,9 @@
     @if (auth.autenticado()) {
       <button class="salir" (click)="salir()">Salir · {{ auth.sesion()?.nombre }}</button>
     } @else {
-      <a routerLink="/login" routerLinkActive="activo" class="entrar" (click)="cerrar()">Iniciar sesión</a>
+      <a routerLink="/login" routerLinkActive="activo" class="entrar" (click)="cerrar()"
+        >Iniciar sesión</a
+      >
     }
   </nav>
 </header>

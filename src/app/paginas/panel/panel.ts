@@ -1,12 +1,10 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, inject, signal } from '@angular/core';
 import { EstadoCita } from '../../modelos/cita';
 import { Autenticacion } from '../../servicios/autenticacion';
 import { Avisos } from '../../servicios/avisos';
 import { Citas } from '../../servicios/citas';
 import { Directorio } from '../../servicios/directorio';
-import { EventoTiempoReal, TiempoRealService } from '../../servicios/tiempo-real';
 
 @Component({
   selector: 'app-panel',
@@ -15,21 +13,13 @@ import { EventoTiempoReal, TiempoRealService } from '../../servicios/tiempo-real
   templateUrl: './panel.html',
   styleUrl: './panel.css',
 })
-export class Panel implements OnInit {
+export class Panel {
   protected readonly auth = inject(Autenticacion);
   protected readonly directorio = inject(Directorio);
-  private readonly citas = inject(Citas);
+  protected readonly citas = inject(Citas);
   private readonly avisos = inject(Avisos);
-  private readonly tiempoReal = inject(TiempoRealService);
-  private readonly destroyRef = inject(DestroyRef);
 
   private readonly hoy = new Date().toISOString().split('T')[0];
-  private readonly urlWss = 'wss://tu-backend.com/ws/citas';
-
-  protected readonly estadoSocket = signal<'conectado' | 'reconectando' | 'desconectado' | 'error'>(
-    'desconectado',
-  );
-  protected readonly ultimoEvento = signal<EventoTiempoReal | null>(null);
 
   protected readonly esAdmin = this.auth.esAdmin;
   protected readonly cabina = computed(() =>
@@ -53,19 +43,6 @@ export class Panel implements OnInit {
 
   private readonly borradores = signal<Record<number, string>>({});
 
-  ngOnInit(): void {
-    this.tiempoReal.estado$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((estado) => {
-      this.estadoSocket.set(estado);
-    });
-
-    this.tiempoReal.eventos$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((evento) => {
-      this.ultimoEvento.set(evento);
-      this.avisos.mostrar('🔄 Actualización recibida en tiempo real');
-    });
-
-    this.tiempoReal.conectar(this.urlWss);
-  }
-
   notaActual(clienteId: number): string {
     return this.borradores()[clienteId] ?? this.directorio.notaDe(clienteId);
   }
@@ -83,7 +60,8 @@ export class Panel implements OnInit {
   }
 
   cambiar(id: number, estado: EstadoCita): void {
-    this.citas.cambiarEstado(id, estado);
-    this.avisos.mostrar(`Cita ${estado.toLowerCase()}`);
+    this.citas.cambiarEstado(id, estado).subscribe((fallo) => {
+      this.avisos.mostrar(fallo ?? `Cita ${estado.toLowerCase()}`);
+    });
   }
 }

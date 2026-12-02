@@ -15,7 +15,7 @@ import { Directorio } from '../../servicios/directorio';
 export class Cuenta {
   protected readonly auth = inject(Autenticacion);
   private readonly directorio = inject(Directorio);
-  private readonly citas = inject(Citas);
+  protected readonly citas = inject(Citas);
   private readonly avisos = inject(Avisos);
 
   protected readonly tiposPiel = ['Normal', 'Seca', 'Grasa', 'Mixta', 'Sensible'];
@@ -39,12 +39,14 @@ export class Cuenta {
   elegirPiel(tipo: string): void {
     const c = this.cliente();
     if (!c) return;
-    this.directorio.actualizarTipoPiel(c.id, tipo);
-    this.avisos.mostrar('✨ Tipo de piel actualizado');
+    this.directorio.actualizarTipoPiel(c.id, tipo).subscribe((fallo) => {
+      this.avisos.mostrar(fallo ?? '✨ Tipo de piel actualizado');
+    });
   }
 
   cancelar(id: number): void {
-    this.citas.cancelar(id);
-    this.avisos.mostrar('Cita cancelada');
+    this.citas.cancelar(id).subscribe((fallo) => {
+      this.avisos.mostrar(fallo ?? 'Cita cancelada');
+    });
   }
 }

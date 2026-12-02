@@ -25,7 +25,7 @@ export interface Cliente {
   apellidos: string;
   email: string;
   telefono: string;
-  password: string;
+  password?: string;
   tipoPiel: string;
 }
 
