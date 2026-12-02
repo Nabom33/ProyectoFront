@@ -7,10 +7,23 @@
       <h3>Tus datos</h3>
 
       <label for="nombre">Nombre</label>
-      <input id="nombre" name="nombre" type="text" placeholder="Ej. Ana López" [(ngModel)]="nombre" />
+      <input
+        id="nombre"
+        name="nombre"
+        type="text"
+        placeholder="Ej. Ana López"
+        [(ngModel)]="nombre"
+      />
 
       <label for="telefono">Teléfono (10 dígitos)</label>
-      <input id="telefono" name="telefono" type="tel" maxlength="10" placeholder="2291234567" [(ngModel)]="telefono" />
+      <input
+        id="telefono"
+        name="telefono"
+        type="tel"
+        maxlength="10"
+        placeholder="2291234567"
+        [(ngModel)]="telefono"
+      />
 
       <div class="fila">
         <div>
@@ -32,7 +45,9 @@
       <select id="personal" name="personal" [(ngModel)]="personalId">
         <option [ngValue]="null">Elige…</option>
         @for (p of directorio.integrantes(); track p.id) {
-          <option [ngValue]="p.id">{{ p.emoji }} {{ p.nombre }} {{ p.apellidos }} · {{ p.especialidad }}</option>
+          <option [ngValue]="p.id">
+            {{ p.emoji }} {{ p.nombre }} {{ p.apellidos }} · {{ p.especialidad }}
+          </option>
         }
       </select>
 
@@ -43,15 +58,18 @@
       <button class="btn confirmar" type="submit">Confirmar cita 💗</button>
     </form>
 
-    <!-- Resumen -->
     <aside class="tarjeta resumen">
       <h3>Tu selección</h3>
 
       @for (s of citas.seleccion(); track s.id) {
         <div class="item">
           <span>{{ s.icono }} {{ s.nombre }}</span>
-          <span class="item-precio">{{ s.precio | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</span>
-          <button class="quitar" type="button" (click)="citas.quitar(s.id)" aria-label="Quitar">✕</button>
+          <span class="item-precio">{{
+            s.precio | currency: 'MXN' : 'symbol-narrow' : '1.0-0'
+          }}</span>
+          <button class="quitar" type="button" (click)="citas.quitar(s.id)" aria-label="Quitar">
+            ✕
+          </button>
         </div>
       } @empty {
         <div class="vacio">
@@ -63,14 +81,17 @@
 
       @if (citas.seleccion().length > 0) {
         <div class="totales">
-          <p>⏱ Duración aprox.: <strong>{{ citas.duracion() }} min</strong></p>
-          <p class="total">Total: {{ citas.total() | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</p>
+          <p>
+            ⏱ Duración aprox.: <strong>{{ citas.duracion() }} min</strong>
+          </p>
+          <p class="total">
+            Total: {{ citas.total() | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}
+          </p>
         </div>
       }
     </aside>
   </div>
 
-  <!-- Citas agendadas -->
   @if (misCitas().length > 0) {
     <div class="agendadas" appReveal>
       <h3>Mis citas agendadas</h3>
@@ -82,10 +103,14 @@
             <p class="lista-servicios">{{ c.servicios.join(' · ') }}</p>
           </div>
           <div class="cita-derecha">
-            <span class="item-precio">{{ c.total | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</span>
+            <span class="item-precio">{{
+              c.total | currency: 'MXN' : 'symbol-narrow' : '1.0-0'
+            }}</span>
             <span class="estado" [attr.data-estado]="c.estado">{{ c.estado }}</span>
             @if (c.estado === 'Pendiente' || c.estado === 'Confirmada') {
-              <button class="btn btn-suave" type="button" (click)="citas.cancelar(c.id)">Cancelar</button>
+              <button class="btn btn-suave" type="button" (click)="citas.cancelar(c.id)">
+                Cancelar
+              </button>
             }
           </div>
         </div>
@@ -93,7 +118,6 @@
     </div>
   }
 
-  <!-- Horas pico por día -->
   <div class="card-pico" appReveal>
     <div class="encabezado-pico">
       <div>
