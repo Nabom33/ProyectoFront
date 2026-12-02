@@ -14,6 +14,7 @@ export const routes: Routes = [
   { path: '', component: Inicio, title: 'Mapache Glam | Inicio' },
   { path: 'servicios', component: Servicios, title: 'Mapache Glam | Servicios' },
   { path: 'equipo', component: Equipo, title: 'Mapache Glam | Nuestro equipo' },
+  { path: 'ubicacion', component: Ubicacion, title: 'Mapache Glam | Ubicación' },
   {
     path: 'login',
     component: Login,
@@ -35,7 +36,7 @@ export const routes: Routes = [
     title: 'Mapache Glam | Mi cuenta',
   },
 
-  // Zona del personal
+// Zona del personal
   {
     path: 'panel',
     component: Panel,
@@ -44,7 +45,4 @@ export const routes: Routes = [
   },
 
   { path: '**', redirectTo: '' },
-
-  //ubicacion
-  { path: 'ubicacion', component: Ubicacion },
 ];

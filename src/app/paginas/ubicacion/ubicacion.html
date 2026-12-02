@@ -1,1 +1,35 @@
-<p>ubicacion works!</p>
+<section class="ubicacion-contenedor">
+  <h2>¿Cómo llegar a Mapache GLAM?</h2>
+  <p class="subtitulo">Encuentra nuestro local y calcula la distancia aproximada desde tu ubicación.</p>
+
+  <div class="controles">
+    <button type="button" class="btn-ruta" (click)="obtenerUbicacionYRuta()">
+      Iniciar ruta desde mi ubicación
+    </button>
+  </div>
+
+  <div class="info-estado" *ngIf="mensajeEstado" [class.llegada]="yaLlego">
+    {{ mensajeEstado }}
+  </div>
+
+  <div class="info-error" *ngIf="errorMensaje">
+    {{ errorMensaje }}
+  </div>
+
+  <div class="datos-grid" *ngIf="latitudUsuario !== null && longitudUsuario !== null">
+    <div class="dato-card">
+      <span>Tu latitud</span>
+      <strong>{{ latitudUsuario | number:'1.5-5' }}</strong>
+    </div>
+    <div class="dato-card">
+      <span>Tu longitud</span>
+      <strong>{{ longitudUsuario | number:'1.5-5' }}</strong>
+    </div>
+    <div class="dato-card">
+      <span>Distancia aproximada</span>
+      <strong>{{ distanciaTexto }}</strong>
+    </div>
+  </div>
+
+  <div id="mapa-local"></div>
+</section>

@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, OnDestroy } from '@angular/core';
+import { Component, AfterViewInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import * as L from 'leaflet';
 
@@ -14,6 +14,17 @@ export class Ubicacion implements AfterViewInit, OnDestroy {
   private marcadorUsuario?: L.Marker;
   private lineaRuta?: L.Polyline;
 
+  // Ícono explícito para evitar el error 404 en Angular
+  private readonly iconoPin = L.icon({
+    iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+    iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+    shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+    iconSize: [25, 41],
+    iconAnchor: [12, 41],
+    popupAnchor: [1, -34],
+    shadowSize: [41, 41],
+  });
+
   // Coordenadas fijas de Mapache GLAM (cámbialas por las de tu local)
   readonly localCoords: [number, number] = [19.8167, -97.3596];
 
@@ -24,18 +35,10 @@ export class Ubicacion implements AfterViewInit, OnDestroy {
   errorMensaje: string = '';
   yaLlego: boolean = false;
 
-  ngAfterViewInit(): void {
-    this.configurarIconosLeaflet();
-    this.iniciarMapa();
-  }
+  constructor(private cdr: ChangeDetectorRef) {}
 
-  private configurarIconosLeaflet(): void {
-    // Evita que el ícono del marcador salga roto en Angular
-    L.Icon.Default.mergeOptions({
-      iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-      iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-      shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-    });
+  ngAfterViewInit(): void {
+    this.iniciarMapa();
   }
 
   private iniciarMapa(): void {
@@ -45,8 +48,8 @@ export class Ubicacion implements AfterViewInit, OnDestroy {
       attribution: '&copy; OpenStreetMap contributors',
     }).addTo(this.map);
 
-    // Marcador fijo del local
-    L.marker(this.localCoords)
+    // Marcador fijo del local usando iconoPin
+    L.marker(this.localCoords, { icon: this.iconoPin })
       .addTo(this.map)
       .bindPopup('<b>Mapache GLAM</b><br>¡Aquí te esperamos!')
       .openPopup();
@@ -69,27 +72,22 @@ export class Ubicacion implements AfterViewInit, OnDestroy {
         this.longitudUsuario = posicion.coords.longitude;
         const userCoords: [number, number] = [this.latitudUsuario, this.longitudUsuario];
 
-        // Quitar marcador y línea anteriores si ya se había presionado el botón
         if (this.marcadorUsuario) this.map.removeLayer(this.marcadorUsuario);
         if (this.lineaRuta) this.map.removeLayer(this.lineaRuta);
 
-        // Agregar marcador del usuario
-        this.marcadorUsuario = L.marker(userCoords)
+        this.marcadorUsuario = L.marker(userCoords, { icon: this.iconoPin })
           .addTo(this.map)
           .bindPopup('<b>Tu ubicación actual</b>')
           .openPopup();
 
-        // Dibujar línea de ruta entre usuario y local
         this.lineaRuta = L.polyline([userCoords, this.localCoords], {
           color: '#c2185b',
           weight: 4,
           dashArray: '8, 8',
         }).addTo(this.map);
 
-        // Ajustar zoom para que se vean ambos puntos
         this.map.fitBounds(this.lineaRuta.getBounds(), { padding: [40, 40] });
 
-        // Calcular distancia aproximada en metros
         const distanciaMetros = this.map.distance(userCoords, this.localCoords);
 
         if (distanciaMetros <= 50) {
@@ -103,6 +101,8 @@ export class Ubicacion implements AfterViewInit, OnDestroy {
           this.distanciaTexto = `${(distanciaMetros / 1000).toFixed(2)} km`;
           this.mensajeEstado = 'Ruta calculada correctamente.';
         }
+
+        this.cdr.detectChanges();
       },
       (error) => {
         this.mensajeEstado = '';
@@ -119,6 +119,8 @@ export class Ubicacion implements AfterViewInit, OnDestroy {
           default:
             this.errorMensaje = 'Ocurrió un error al obtener tu ubicación.';
         }
+
+        this.cdr.detectChanges();
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );

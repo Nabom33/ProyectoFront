@@ -1,0 +1,73 @@
+.ubicacion-contenedor {
+  max-width: 960px;
+  margin: 2rem auto;
+  padding: 1rem;
+}
+
+.subtitulo {
+  margin-bottom: 1rem;
+  opacity: 0.85;
+}
+
+.controles {
+  margin-bottom: 1rem;
+}
+
+.btn-ruta {
+  padding: 0.75rem 1.4rem;
+  border: none;
+  border-radius: 8px;
+  background-color: #c2185b;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-ruta:hover {
+  opacity: 0.9;
+}
+
+.info-estado {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background-color: #f3f4f6;
+  color: #1f2937;
+  margin-bottom: 1rem;
+}
+
+.info-estado.llegada {
+  background-color: #dcfce7;
+  color: #166534;
+  font-weight: 600;
+}
+
+.info-error {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background-color: #fee2e2;
+  color: #991b1b;
+  margin-bottom: 1rem;
+}
+
+.datos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.dato-card {
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+}
+
+#mapa-local {
+  width: 100%;
+  height: 420px;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  z-index: 1;
+}

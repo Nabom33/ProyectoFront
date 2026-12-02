@@ -10,7 +10,7 @@
   <nav [class.abierto]="abierto()">
     <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }" (click)="cerrar()">Inicio</a>
     <a routerLink="/servicios" routerLinkActive="activo" (click)="cerrar()">Servicios</a>
-    <a routerLink="/ubicacion" routerLinkActive="activo">Ubicación</a>
+    <a routerLink="/ubicacion" routerLinkActive="activo" (click)="cerrar()">Ubicación</a>
     <a routerLink="/equipo" routerLinkActive="activo" (click)="cerrar()">Equipo</a>
 
     @if (auth.esPersonal()) {
