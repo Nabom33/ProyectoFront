@@ -6,6 +6,8 @@ import { Inicio } from './paginas/inicio/inicio';
 import { Login } from './paginas/iniciarSesion/login';
 import { Panel } from './paginas/panel/panel';
 import { Reservar } from './paginas/reservar/reservar';
+import { Ubicacion } from './paginas/ubicacion/ubicacion';
+
 import { Servicios } from './paginas/servicios/servicios';
 export const routes: Routes = [
   // Públicas
@@ -42,4 +44,7 @@ export const routes: Routes = [
   },
 
   { path: '**', redirectTo: '' },
+
+  //ubicacion
+  { path: 'ubicacion', component: Ubicacion },
 ];
