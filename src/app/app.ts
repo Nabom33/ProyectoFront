@@ -1,36 +1,40 @@
-<<<<<<< HEAD
-import { Component, OnInit, OnDestroy, signal } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { Websocket } from './services/websocket'; // Usa exactamente el nombre de clase que ya tienes importado arriba
-import { Subscription } from 'rxjs';
-
-@Component({
-  imports: [],
-=======
-import { Component, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { routes } from './app.routes';
 import { Barra } from './componentes/barra/barra';
 import { Avisos } from './servicios/avisos';
+import { Websocket } from './servicios/websocket';
+import { Subscription } from 'rxjs';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes),
+    provideHttpClient()
+  ]
+};
 
 @Component({
->>>>>>> origin/main
   selector: 'app-root',
   imports: [RouterOutlet, Barra],
   templateUrl: './app.html',
-  styleUrl: './app.css',
+  styleUrl: './app.css'
 })
-<<<<<<< HEAD
 export class App implements OnInit, OnDestroy {
-  protected readonly title = signal('ProyectoFront');
+  protected readonly avisos = inject(Avisos);
+  private wsService = inject(Websocket);
   private wsSub!: Subscription;
-
-  constructor(private wsService: Websocket) {}
 
   ngOnInit(): void {
     this.wsService.conectar();
 
     this.wsSub = this.wsService.mensajesRecibidos$.subscribe((data) => {
       console.log('Notificación en vivo recibida:', data);
+      // Muestra la notificación en el toast de la pantalla
+      this.avisos.mostrar(data);
     });
   }
 
@@ -39,8 +43,3 @@ export class App implements OnInit, OnDestroy {
     this.wsService.desconectar();
   }
 }
-=======
-export class App {
-  protected readonly avisos = inject(Avisos);
-}
->>>>>>> origin/main

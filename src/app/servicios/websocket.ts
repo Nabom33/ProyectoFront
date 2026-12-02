@@ -13,6 +13,8 @@ export class Websocket {
   constructor() {
     this.stompClient = new Client({
       webSocketFactory: () => new SockJS('http://localhost:8080/ws-mapache'),
+      reconnectDelay: 5000,
+      debug: () => {}
     });
 
     this.stompClient.onConnect = () => {
