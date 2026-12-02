@@ -63,7 +63,7 @@ nav a.activo {
 .cta {
   padding: 0.5rem 1.3rem;
   border-radius: 999px;
-  background: var(--degradado-fuerte);
+  background: var(--rosa-fuerte);
   color: #fff !important;
   box-shadow: var(--sombra);
 }

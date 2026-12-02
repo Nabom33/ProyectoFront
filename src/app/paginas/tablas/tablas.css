@@ -52,7 +52,7 @@ button {
   padding: 8px 16px;
   border: 0;
   border-radius: 999px;
-  background: linear-gradient(135deg, var(--rosa-fuerte, #ff8fb8), var(--lila-fuerte, #b9a2f0));
+  background: var(--rosa-fuerte, #ff8fb8);
   color: #fff;
   cursor: pointer;
   font: inherit;
