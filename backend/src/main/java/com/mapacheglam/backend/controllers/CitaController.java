@@ -16,12 +16,18 @@ import java.util.*;
 @CrossOrigin(origins = "http://localhost:4200")
 public class CitaController {
 
-    @Autowired private CitaRepository citaRepository;
-    @Autowired private ClienteRepository clienteRepository;
-    @Autowired private CosmetologoRepository cosmetologoRepository;
-    @Autowired private FacialRepository facialRepository;
-    @Autowired private CabinaRepository cabinaRepository;
-    @Autowired private SimpMessagingTemplate messagingTemplate;
+    @Autowired
+    private CitaRepository citaRepository;
+    @Autowired
+    private ClienteRepository clienteRepository;
+    @Autowired
+    private CosmetologoRepository cosmetologoRepository;
+    @Autowired
+    private FacialRepository facialRepository;
+    @Autowired
+    private CabinaRepository cabinaRepository;
+    @Autowired
+    private SimpMessagingTemplate messagingTemplate;
 
     @GetMapping
     public List listarCitas() {
@@ -59,10 +65,11 @@ public class CitaController {
             cos.setNombre("Especialista Mapache");
             return cosmetologoRepository.save(cos);
         });
-
+        
         Cabina cabina = cabinaRepository.findAll().stream().findFirst().orElseGet(() -> {
             Cabina cab = new Cabina();
-            cab.setNombre("Cabina 1");
+            cab.setNombre("Cabina Principal");
+            cab.setDireccion("Av. Principal #100, Centro");
             return cabinaRepository.save(cab);
         });
 
@@ -80,7 +87,8 @@ public class CitaController {
         Cita guardada = citaRepository.save(cita);
         Map<String, Object> respuestaFront = mapearCitaParaFront(guardada);
 
-        messagingTemplate.convertAndSend("/topic/citas", "Nueva cita agendada para " + nombreCompleto + " (" + fecha + " " + hora + ")");
+        messagingTemplate.convertAndSend("/topic/citas",
+                "Nueva cita agendada para " + nombreCompleto + " (" + fecha + " " + hora + ")");
 
         return ResponseEntity.ok(respuestaFront);
     }

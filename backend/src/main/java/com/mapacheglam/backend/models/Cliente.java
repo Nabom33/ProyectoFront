@@ -28,5 +28,5 @@ public class Cliente {
     @NotBlank
     private String password;
 
-    private String tipoPiel; // modificacion para  manejar el tipo de piel 
+    private String tipoPiel; 
 }

@@ -13,7 +13,7 @@ public class Cita {
     private Long id;
 
     private LocalDateTime fechaHora;
-    private String estado = "PENDIENTE"; // estado de la cita
+    private String estado = "PENDIENTE"; 
 
     @ManyToOne
     @JoinColumn(name = "cliente_id", nullable = false)

@@ -24,7 +24,7 @@ public class Cosmetologo {
     private String password;
 
     @NotBlank
-    private String tipoUsuario; // Cosmetologo
+    private String tipoUsuario; 
 
     @NotNull
     @Min(1)

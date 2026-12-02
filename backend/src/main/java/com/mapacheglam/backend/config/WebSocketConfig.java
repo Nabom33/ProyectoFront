@@ -12,15 +12,12 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry config) {
-        // Canal por donde Spring Boot enviará notificaciones a Angular
         config.enableSimpleBroker("/topic");
-        // Prefijo para los mensajes que Angular envíe hacia Spring Boot
         config.setApplicationDestinationPrefixes("/app");
     }
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        // Endpoint de conexión al que se conectará Angular
         registry.addEndpoint("/ws-mapache")
                 .setAllowedOriginPatterns("*")
                 .withSockJS();

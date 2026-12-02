@@ -2,19 +2,25 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, map, of, tap } from 'rxjs';
 import { Credenciales, RegistroCliente, Rol, Sesion } from '../modelos/iniciarSesion';
-import { Directorio } from './directorio';
 import { environment } from '../../environments/environment';
 
-const CLAVE_DEMO_PERSONAL = 'equipo1234';
 const LLAVE = 'mg_sesion';
+
+export interface RegistroPersonal {
+  nombre: string;
+  email: string;
+  password: string;
+  especialidadFacial: string;
+  experiencia: number;
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class Autenticacion {
   private readonly http = inject(HttpClient);
-  private readonly directorio = inject(Directorio);
-  private readonly apiUrl = `${environment.apiURL}/clientes`;
+  private readonly apiClientes = `${environment.apiURL}/clientes`;
+  private readonly apiCosmetologos = `${environment.apiURL}/cosmetologos`;
 
   private readonly _sesion = signal<Sesion | null>(this.leer());
   readonly sesion = this._sesion.asReadonly();
@@ -23,41 +29,26 @@ export class Autenticacion {
   readonly esCliente = computed(() => this._sesion()?.rol === 'cliente');
   readonly esPersonal = computed(() => this._sesion()?.rol === 'personal');
 
-  /** Devuelve un Observable con null si todo salió bien, o el mensaje de error. */
   iniciar(cred: Credenciales, rol: Rol): Observable<string | null> {
     const email = cred.email.trim().toLowerCase();
+    const endpoint = rol === 'cliente' ? `${this.apiClientes}/login` : `${this.apiCosmetologos}/login`;
 
-    if (rol === 'cliente') {
-      return this.http.post<any>(`${this.apiUrl}/login`, { email, password: cred.password }).pipe(
-        tap((c) => {
-          this.abrir({
-            id: c.id,
-            nombre: c.nombre,
-            apellidos: c.apellidos,
-            email: c.email,
-            telefono: c.telefono,
-            rol: 'cliente'
-          });
-        }),
-        map(() => null),
-        catchError((err) => of(err.error?.mensaje || 'Correo o contraseña incorrectos'))
-      );
-    }
-
-    const p = this.directorio.integrantes().find((x) => x.email.toLowerCase() === email);
-    if (!p || cred.password !== CLAVE_DEMO_PERSONAL) {
-      return of('Correo o contraseña incorrectos');
-    }
-    this.abrir({
-      id: p.id,
-      nombre: p.nombre,
-      apellidos: p.apellidos,
-      email: p.email,
-      rol: 'personal',
-      tipoUsuario: p.tipoUsuario,
-      cabinaId: p.cabinaId
-    });
-    return of(null);
+    return this.http.post<any>(endpoint, { email, password: cred.password }).pipe(
+      tap((u) => {
+        this.abrir({
+          id: u.id,
+          nombre: u.nombre,
+          apellidos: u.apellidos || '',
+          email: u.email,
+          telefono: u.telefono || '',
+          rol,
+          tipoUsuario: u.tipoUsuario || 'cosmetologa',
+          cabinaId: u.cabina?.id || u.cabinaId || 1
+        });
+      }),
+      map(() => null),
+      catchError((err) => of(err.error?.mensaje || 'Correo o contraseña incorrectos'))
+    );
   }
 
   registrar(datos: RegistroCliente): Observable<string | null> {
@@ -66,7 +57,7 @@ export class Autenticacion {
       email: datos.email.trim().toLowerCase()
     };
 
-    return this.http.post<any>(this.apiUrl, payload).pipe(
+    return this.http.post<any>(this.apiClientes, payload).pipe(
       tap((c) => {
         this.abrir({
           id: c.id,
@@ -82,9 +73,33 @@ export class Autenticacion {
     );
   }
 
+  registrarPersonal(datos: RegistroPersonal): Observable<string | null> {
+    const payload = {
+      ...datos,
+      email: datos.email.trim().toLowerCase(),
+      tipoUsuario: 'cosmetologa'
+    };
+
+    return this.http.post<any>(this.apiCosmetologos, payload).pipe(
+      tap((u) => {
+        this.abrir({
+          id: u.id,
+          nombre: u.nombre,
+          apellidos: '',
+          email: u.email,
+          rol: 'personal',
+          tipoUsuario: u.tipoUsuario || 'cosmetologa',
+          cabinaId: u.cabina?.id || u.cabinaId || 1
+        });
+      }),
+      map(() => null),
+      catchError((err) => of(err.error?.mensaje || 'No se pudo registrar al integrante del equipo'))
+    );
+  }
+
   cerrar(): void {
     this._sesion.set(null);
-    try { sessionStorage.removeItem(LLAVE); } catch { /* sin storage */ }
+    try { localStorage.removeItem(LLAVE); } catch { /* sin storage */ }
   }
 
   rutaInicio(): string {
@@ -93,12 +108,12 @@ export class Autenticacion {
 
   private abrir(sesion: Sesion): void {
     this._sesion.set(sesion);
-    try { sessionStorage.setItem(LLAVE, JSON.stringify(sesion)); } catch { /* sin storage */ }
+    try { localStorage.setItem(LLAVE, JSON.stringify(sesion)); } catch { /* sin storage */ }
   }
 
   private leer(): Sesion | null {
     try {
-      const texto = sessionStorage.getItem(LLAVE);
+      const texto = localStorage.getItem(LLAVE);
       return texto ? (JSON.parse(texto) as Sesion) : null;
     } catch {
       return null;

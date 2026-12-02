@@ -6,7 +6,6 @@
       <p>{{ rol() === 'cliente' ? 'Reserva y revisa tus citas' : 'Acceso exclusivo para el equipo' }}</p>
     </div>
 
-    <!-- Selector de tipo de acceso -->
     <div class="roles">
       <button type="button" [class.activo]="rol() === 'cliente'" (click)="cambiarRol('cliente')">💗 Soy clienta</button>
       <button type="button" [class.activo]="rol() === 'personal'" (click)="cambiarRol('personal')">🌸 Soy del equipo</button>
@@ -14,18 +13,34 @@
 
     <form (ngSubmit)="enviar()">
       @if (modo() === 'crear') {
-        <div class="fila">
-          <div>
-            <label for="nombre">Nombre</label>
-            <input id="nombre" name="nombre" type="text" [(ngModel)]="nombre" />
+        @if (rol() === 'cliente') {
+          <div class="fila">
+            <div>
+              <label for="nombre">Nombre</label>
+              <input id="nombre" name="nombre" type="text" [(ngModel)]="nombre" />
+            </div>
+            <div>
+              <label for="apellidos">Apellidos</label>
+              <input id="apellidos" name="apellidos" type="text" [(ngModel)]="apellidos" />
+            </div>
           </div>
-          <div>
-            <label for="apellidos">Apellidos</label>
-            <input id="apellidos" name="apellidos" type="text" [(ngModel)]="apellidos" />
+          <label for="telefono">Teléfono (10 dígitos)</label>
+          <input id="telefono" name="telefono" type="tel" maxlength="10" [(ngModel)]="telefono" />
+        } @else {
+          <label for="nombreEquipo">Nombre completo</label>
+          <input id="nombreEquipo" name="nombreEquipo" type="text" placeholder="Ej. Sofía Martínez" [(ngModel)]="nombre" />
+
+          <div class="fila">
+            <div>
+              <label for="especialidad">Especialidad facial</label>
+              <input id="especialidad" name="especialidad" type="text" placeholder="Ej. Hidratación y antiedad" [(ngModel)]="especialidadFacial" />
+            </div>
+            <div>
+              <label for="experiencia">Experiencia (años)</label>
+              <input id="experiencia" name="experiencia" type="number" min="1" [(ngModel)]="experiencia" />
+            </div>
           </div>
-        </div>
-        <label for="telefono">Teléfono (10 dígitos)</label>
-        <input id="telefono" name="telefono" type="tel" maxlength="10" [(ngModel)]="telefono" />
+        }
       }
 
       <label for="email">Correo</label>
@@ -39,7 +54,7 @@
         </button>
       </div>
 
-      @if (modo() === 'crear') {
+      @if (modo() === 'crear' && rol() === 'cliente') {
         <label>Tipo de piel</label>
         <div class="chips">
           @for (t of tiposPiel; track t) {
@@ -57,15 +72,13 @@
       </button>
     </form>
 
-    @if (rol() === 'cliente') {
-      <p class="cambio">
-        @if (modo() === 'entrar') {
-          ¿Primera vez? <button type="button" (click)="cambiarModo('crear')">Crea tu cuenta</button>
-        } @else {
-          ¿Ya tienes cuenta? <button type="button" (click)="cambiarModo('entrar')">Inicia sesión</button>
-        }
-      </p>
-    }
+    <p class="cambio">
+      @if (modo() === 'entrar') {
+        ¿Primera vez? <button type="button" (click)="cambiarModo('crear')">Crea tu cuenta</button>
+      } @else {
+        ¿Ya tienes cuenta? <button type="button" (click)="cambiarModo('entrar')">Inicia sesión</button>
+      }
+    </p>
 
     <div class="demo">
       <strong>Datos de prueba</strong>
