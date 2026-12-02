@@ -42,7 +42,7 @@ export class Login {
     this.error.set('');
   }
 
-  enviar(): void {
+enviar(): void {
     this.error.set('');
     const creando = this.modo() === 'crear' && this.rol() === 'cliente';
 
@@ -65,7 +65,7 @@ export class Login {
       }
     }
 
-    const fallo = creando
+    const peticion$ = creando
       ? this.auth.registrar({
           nombre: this.nombre().trim(),
           apellidos: this.apellidos().trim(),
@@ -76,13 +76,15 @@ export class Login {
         })
       : this.auth.iniciar({ email: this.email(), password: this.password() }, this.rol());
 
-    if (fallo) {
-      this.error.set(fallo);
-      return;
-    }
+    peticion$.subscribe((fallo) => {
+      if (fallo) {
+        this.error.set(fallo);
+        return;
+      }
 
-    this.avisos.mostrar(`💗 ¡Hola, ${this.auth.sesion()?.nombre}!`);
-    this.router.navigateByUrl(this.destino());
+      this.avisos.mostrar(`💗 ¡Hola, ${this.auth.sesion()?.nombre}!`);
+      this.router.navigateByUrl(this.destino());
+    });
   }
 
   private destino(): string {

@@ -3,10 +3,12 @@ package com.mapacheglam.backend.controllers;
 import com.mapacheglam.backend.models.Cliente;
 import com.mapacheglam.backend.repositories.ClienteRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/clientes")
@@ -21,24 +23,31 @@ public class ClienteController {
         return clienteRepository.findAll();
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<Cliente> obtenerClientePorId(@PathVariable Long id) {
-        return clienteRepository.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
-    }
-
     @PostMapping
-    public Cliente registrarCliente(@RequestBody Cliente cliente) {
-        return clienteRepository.save(cliente);
+    public ResponseEntity<?> registrarCliente(@RequestBody Cliente cliente) {
+        boolean existe = clienteRepository.findAll().stream()
+                .anyMatch(c -> c.getEmail() != null && c.getEmail().equalsIgnoreCase(cliente.getEmail()));
+
+        if (existe) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("mensaje", "Ese correo ya tiene una cuenta. ¡Inicia sesión!"));
+        }
+
+        Cliente guardado = clienteRepository.save(cliente);
+        return ResponseEntity.ok(guardado);
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminarCliente(@PathVariable Long id) {
-        if (!clienteRepository.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        clienteRepository.deleteById(id);
-        return ResponseEntity.noContent().build();
+    @PostMapping("/login")
+    public ResponseEntity<?> iniciarSesion(@RequestBody Map<String, String> credenciales) {
+        String email = credenciales.getOrDefault("email", "").trim();
+        String password = credenciales.getOrDefault("password", "");
+
+        return clienteRepository.findAll().stream()
+                .filter(c -> c.getEmail() != null && c.getEmail().equalsIgnoreCase(email)
+                        && c.getPassword() != null && c.getPassword().equals(password))
+                .findFirst()
+                .<ResponseEntity<?>>map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(Map.of("mensaje", "Correo o contraseña incorrectos")));
     }
 }

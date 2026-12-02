@@ -1,6 +1,9 @@
-import { Service, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { Cita, EstadoCita } from '../modelos/cita';
 import { Servicio } from '../modelos/servicio';
+import { Websocket } from './websocket';
+import { environment } from '../../environments/environment';
 
 export interface DatosCita {
   nombre: string;
@@ -10,21 +13,37 @@ export interface DatosCita {
   hora: string;
 }
 
-const hoy = new Date().toISOString().split('T')[0];
-
-@Service()
+@Injectable({
+  providedIn: 'root'
+})
 export class Citas {
+  private http = inject(HttpClient);
+  private wsService = inject(Websocket);
+  private readonly apiUrl = `${environment.apiURL}/citas`;
+
   private readonly _seleccion = signal<Servicio[]>([]);
   readonly seleccion = this._seleccion.asReadonly();
 
   readonly total = computed(() => this._seleccion().reduce((suma, s) => suma + s.precio, 0));
   readonly duracion = computed(() => this._seleccion().reduce((suma, s) => suma + s.duracion, 0));
 
-  /** Todas las citas (el personal las ve todas; cada cliente solo las suyas). Citas de ejemplo para la demo. */
-  readonly agendadas = signal<Cita[]>([
-    { id: 1, nombre: 'Ana Pérez', telefono: '5511112222', correo: 'ana@demo.com', fecha: hoy, hora: '11:00', servicios: ['Limpieza facial profunda'], total: 450, estado: 'Confirmada' },
-    { id: 2, nombre: 'Lucía Gómez', telefono: '5533334444', correo: 'lucia@demo.com', fecha: hoy, hora: '16:00', servicios: ['Mascarilla de rosas', 'Masaje facial relajante'], total: 470, estado: 'Pendiente' },
-  ]);
+  readonly agendadas = signal<Cita[]>([]);
+
+  constructor() {
+    this.cargarCitas();
+
+    // Cada vez que Spring Boot notifique un cambio en /topic/citas, recarga la tabla en vivo
+    this.wsService.mensajesRecibidos$.subscribe(() => {
+      this.cargarCitas();
+    });
+  }
+
+  cargarCitas(): void {
+    this.http.get<Cita[]>(this.apiUrl).subscribe({
+      next: (citas) => this.agendadas.set(citas),
+      error: (err) => console.error('Error al cargar citas desde Spring Boot:', err)
+    });
+  }
 
   deCliente(correo: string): Cita[] {
     return this.agendadas().filter((c) => c.correo.toLowerCase() === correo.toLowerCase());
@@ -34,7 +53,6 @@ export class Citas {
     return this._seleccion().some((s) => s.id === id);
   }
 
-  /** Agrega el servicio si no está, lo quita si ya estaba. Devuelve true si quedó agregado. */
   alternar(servicio: Servicio): boolean {
     if (this.estaSeleccionado(servicio.id)) {
       this._seleccion.update((lista) => lista.filter((s) => s.id !== servicio.id));
@@ -49,20 +67,29 @@ export class Citas {
   }
 
   confirmar(datos: DatosCita): void {
-    const lista = this.agendadas();
-    const nueva: Cita = {
-      id: lista.length === 0 ? 1 : Math.max(...lista.map((c) => c.id)) + 1,
+    const payload = {
       ...datos,
       servicios: this._seleccion().map((s) => s.nombre),
       total: this.total(),
       estado: 'Pendiente',
     };
-    this.agendadas.update((l) => [...l, nueva]);
-    this._seleccion.set([]);
+
+    this.http.post<Cita>(this.apiUrl, payload).subscribe({
+      next: (nuevaCita) => {
+        this.agendadas.update((lista) => [...lista, nuevaCita]);
+        this._seleccion.set([]);
+      },
+      error: (err) => console.error('Error al guardar la cita en MySQL:', err)
+    });
   }
 
   cambiarEstado(id: number, estado: EstadoCita): void {
-    this.agendadas.update((lista) => lista.map((c) => (c.id === id ? { ...c, estado } : c)));
+    this.http.put<Cita>(`${this.apiUrl}/${id}/estado`, { estado }).subscribe({
+      next: () => {
+        this.agendadas.update((lista) => lista.map((c) => (c.id === id ? { ...c, estado } : c)));
+      },
+      error: (err) => console.error('Error al actualizar estado:', err)
+    });
   }
 
   cancelar(id: number): void {

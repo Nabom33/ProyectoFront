@@ -1,14 +1,20 @@
-import { Service, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, catchError, map, of, tap } from 'rxjs';
 import { Credenciales, RegistroCliente, Rol, Sesion } from '../modelos/iniciarSesion';
 import { Directorio } from './directorio';
+import { environment } from '../../environments/environment';
 
-/** DEMO: contraseña común para todo el personal de ejemplo. Con backend real se verifica en el servidor. */
 const CLAVE_DEMO_PERSONAL = 'equipo1234';
 const LLAVE = 'mg_sesion';
 
-@Service()
+@Injectable({
+  providedIn: 'root'
+})
 export class Autenticacion {
+  private readonly http = inject(HttpClient);
   private readonly directorio = inject(Directorio);
+  private readonly apiUrl = `${environment.apiURL}/clientes`;
 
   private readonly _sesion = signal<Sesion | null>(this.leer());
   readonly sesion = this._sesion.asReadonly();
@@ -17,31 +23,63 @@ export class Autenticacion {
   readonly esCliente = computed(() => this._sesion()?.rol === 'cliente');
   readonly esPersonal = computed(() => this._sesion()?.rol === 'personal');
 
-  /** Devuelve null si todo salió bien, o el mensaje de error. */
-  iniciar(cred: Credenciales, rol: Rol): string | null {
+  /** Devuelve un Observable con null si todo salió bien, o el mensaje de error. */
+  iniciar(cred: Credenciales, rol: Rol): Observable<string | null> {
     const email = cred.email.trim().toLowerCase();
 
     if (rol === 'cliente') {
-      const c = this.directorio.clientes().find((x) => x.email.toLowerCase() === email && x.password === cred.password);
-      if (!c) return 'Correo o contraseña incorrectos';
-      this.abrir({ id: c.id, nombre: c.nombre, apellidos: c.apellidos, email: c.email, telefono: c.telefono, rol: 'cliente' });
-      return null;
+      return this.http.post<any>(`${this.apiUrl}/login`, { email, password: cred.password }).pipe(
+        tap((c) => {
+          this.abrir({
+            id: c.id,
+            nombre: c.nombre,
+            apellidos: c.apellidos,
+            email: c.email,
+            telefono: c.telefono,
+            rol: 'cliente'
+          });
+        }),
+        map(() => null),
+        catchError((err) => of(err.error?.mensaje || 'Correo o contraseña incorrectos'))
+      );
     }
 
     const p = this.directorio.integrantes().find((x) => x.email.toLowerCase() === email);
-    if (!p || cred.password !== CLAVE_DEMO_PERSONAL) return 'Correo o contraseña incorrectos';
-    this.abrir({ id: p.id, nombre: p.nombre, apellidos: p.apellidos, email: p.email, rol: 'personal', tipoUsuario: p.tipoUsuario, cabinaId: p.cabinaId });
-    return null;
+    if (!p || cred.password !== CLAVE_DEMO_PERSONAL) {
+      return of('Correo o contraseña incorrectos');
+    }
+    this.abrir({
+      id: p.id,
+      nombre: p.nombre,
+      apellidos: p.apellidos,
+      email: p.email,
+      rol: 'personal',
+      tipoUsuario: p.tipoUsuario,
+      cabinaId: p.cabinaId
+    });
+    return of(null);
   }
 
-  registrar(datos: RegistroCliente): string | null {
-    const email = datos.email.trim().toLowerCase();
-    if (this.directorio.clientes().some((c) => c.email.toLowerCase() === email)) {
-      return 'Ese correo ya tiene una cuenta. ¡Inicia sesión!';
-    }
-    const c = this.directorio.agregarCliente({ ...datos, email });
-    this.abrir({ id: c.id, nombre: c.nombre, apellidos: c.apellidos, email: c.email, telefono: c.telefono, rol: 'cliente' });
-    return null;
+  registrar(datos: RegistroCliente): Observable<string | null> {
+    const payload = {
+      ...datos,
+      email: datos.email.trim().toLowerCase()
+    };
+
+    return this.http.post<any>(this.apiUrl, payload).pipe(
+      tap((c) => {
+        this.abrir({
+          id: c.id,
+          nombre: c.nombre,
+          apellidos: c.apellidos,
+          email: c.email,
+          telefono: c.telefono,
+          rol: 'cliente'
+        });
+      }),
+      map(() => null),
+      catchError((err) => of(err.error?.mensaje || 'No se pudo registrar la cuenta'))
+    );
   }
 
   cerrar(): void {
