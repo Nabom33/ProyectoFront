@@ -1,3 +1,8 @@
+@if (auth.esAdmin()) {
+  <section class="seccion contenedor">
+    <app-tablas />
+  </section>
+} @else {
 <section class="seccion contenedor">
   <h2 class="titulo-seccion">Nuestros servicios</h2>
   <p class="subtitulo">Elige lo que tu piel necesita y agrégalo a tu cita 💗</p>
@@ -34,3 +39,4 @@
     }
   </div>
 </section>
+}

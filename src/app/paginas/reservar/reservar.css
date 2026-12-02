@@ -31,7 +31,7 @@
 .total { font: 700 1.6rem 'Playfair Display', serif; margin-top: .4rem; }
 
 .vacio { text-align: center; padding: 1.5rem 0; color: var(--texto-suave); }
-.vacio span { font-size: 3.5rem; display: block; animation: flotar 3s ease-in-out infinite; }
+.vacio span { font-size: 3.5rem; display: block; }
 .vacio .btn { margin-top: 1rem; }
 
 .agendadas { margin-top: 3rem; display: grid; gap: 1rem; }

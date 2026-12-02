@@ -1,0 +1,99 @@
+<h2>Servicios de Mapache Glam</h2>
+<p class="resumen">
+  Total: {{ total() }} &nbsp;|&nbsp;
+  Precio promedio: {{ precioPromedio() | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}
+</p>
+
+<form (ngSubmit)="guardar()">
+  <div class="campo">
+    <label for="nombre">Nombre</label>
+    <input id="nombre" type="text" name="nombre" placeholder="Ej. Limpieza facial profunda" [(ngModel)]="nombre" />
+  </div>
+
+  <div class="campo">
+    <label for="categoria">Categoría</label>
+    <select id="categoria" name="categoria" [(ngModel)]="categoria">
+      @for (c of categorias; track c) {
+        <option [value]="c">{{ c }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="campo">
+    <label for="precio">Precio (MXN)</label>
+    <input id="precio" type="number" name="precio" min="1" [(ngModel)]="precio" />
+  </div>
+
+  <div class="campo">
+    <label for="duracion">Duración (min)</label>
+    <input id="duracion" type="number" name="duracion" min="5" step="5" [(ngModel)]="duracion" />
+  </div>
+
+  <div class="campo">
+    <label for="icono">Ícono (emoji)</label>
+    <input id="icono" type="text" name="icono" maxlength="4" [(ngModel)]="icono" />
+  </div>
+
+  <div class="campo ancho">
+    <label for="descripcion">Descripción</label>
+    <input id="descripcion" type="text" name="descripcion" placeholder="Describe el servicio" [(ngModel)]="descripcion" />
+  </div>
+
+  <div class="botones">
+    <button type="submit" [disabled]="guardando()">
+      {{ idSeleccionado() === null ? 'Agregar' : 'Guardar cambios' }}
+    </button>
+    @if (idSeleccionado() !== null) {
+      <button type="button" class="secundario" (click)="cancelar()">Cancelar</button>
+    }
+  </div>
+</form>
+
+@if (mensaje()) {
+  <p class="mensaje" [class.error]="hayError()">{{ mensaje() }}</p>
+}
+@if (cargando()) {
+  <p class="mensaje info">Cargando servicios…</p>
+}
+@if (errorCarga()) {
+  <p class="mensaje error">{{ errorCarga() }}</p>
+}
+
+<div class="tabla-caja">
+  <table>
+    <thead>
+      <tr>
+        <th>No.</th>
+        <th>Servicio</th>
+        <th>Categoría</th>
+        <th>Precio</th>
+        <th>Duración</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (servicio of servicios(); track servicio.id) {
+        <tr [class.editando]="idSeleccionado() === servicio.id">
+          <td>{{ $index + 1 }}</td>
+          <td>
+            <strong>{{ servicio.icono }} {{ servicio.nombre }}</strong>
+            <small>{{ servicio.descripcion }}</small>
+          </td>
+          <td><span class="etiqueta">{{ servicio.categoria }}</span></td>
+          <td class="precio">{{ servicio.precio | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</td>
+          <td>{{ servicio.duracion }} min</td>
+          <td>
+            <div class="acciones">
+              <button type="button" (click)="editar(servicio)">Editar</button>
+              <button type="button" class="peligro" (click)="eliminar(servicio)">Eliminar</button>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="6">No hay servicios registrados.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

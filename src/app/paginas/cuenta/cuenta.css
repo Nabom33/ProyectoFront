@@ -11,7 +11,7 @@
 .acciones { display: flex; align-items: center; gap: .8rem; }
 
 .vacio { text-align: center; color: var(--texto-suave); }
-.vacio span { font-size: 3.5rem; display: block; animation: flotar 3s ease-in-out infinite; }
+.vacio span { font-size: 3.5rem; display: block; }
 .vacio .btn { margin-top: 1rem; }
 
 @media (max-width: 800px) { .columnas { grid-template-columns: 1fr; } }

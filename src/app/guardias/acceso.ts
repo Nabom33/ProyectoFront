@@ -2,7 +2,6 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { Autenticacion } from '../servicios/autenticacion';
 
-/** Solo clientes con sesión. Visitantes → login; personal → su panel. */
 export const soloClientes: CanActivateFn = (_ruta, estado) => {
   const auth = inject(Autenticacion);
   const router = inject(Router);
@@ -11,7 +10,6 @@ export const soloClientes: CanActivateFn = (_ruta, estado) => {
   return router.createUrlTree(['/login'], { queryParams: { volver: estado.url } });
 };
 
-/** Solo personal con sesión. Clientes → su cuenta; visitantes → login. */
 export const soloPersonal: CanActivateFn = (_ruta, estado) => {
   const auth = inject(Autenticacion);
   const router = inject(Router);

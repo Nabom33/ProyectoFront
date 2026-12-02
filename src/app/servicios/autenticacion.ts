@@ -16,6 +16,9 @@ export class Autenticacion {
   readonly autenticado = computed(() => this._sesion() !== null);
   readonly esCliente = computed(() => this._sesion()?.rol === 'cliente');
   readonly esPersonal = computed(() => this._sesion()?.rol === 'personal');
+  readonly esAdmin = computed(
+    () => this._sesion()?.rol === 'personal' && this._sesion()?.tipoUsuario === 'ADMIN',
+  );
 
   /** Devuelve null si todo salió bien, o el mensaje de error. */
   iniciar(cred: Credenciales, rol: Rol): string | null {

@@ -7,4 +7,4 @@
 .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 1.6rem; }
 
 .vacio { grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; color: var(--texto-suave); }
-.vacio span { font-size: 4rem; display: block; animation: flotar 3s ease-in-out infinite; }
+.vacio span { font-size: 4rem; display: block; }

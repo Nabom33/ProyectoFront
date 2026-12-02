@@ -3,7 +3,7 @@
 .caja:hover { transform: none; }
 
 .cabecera { text-align: center; margin-bottom: 1.2rem; }
-.mapache { font-size: 3rem; display: inline-block; animation: flotar 4s ease-in-out infinite; }
+.mapache { font-size: 3rem; display: inline-block; }
 .cabecera p { color: var(--texto-suave); font-size: .92rem; }
 
 .roles {

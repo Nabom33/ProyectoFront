@@ -1,26 +1,37 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstadoCita } from '../../modelos/cita';
 import { Autenticacion } from '../../servicios/autenticacion';
 import { Avisos } from '../../servicios/avisos';
 import { Citas } from '../../servicios/citas';
 import { Directorio } from '../../servicios/directorio';
+import { EventoTiempoReal, TiempoRealService } from '../../servicios/tiempo-real';
 
 @Component({
   selector: 'app-panel',
+  standalone: true,
   imports: [CurrencyPipe],
   templateUrl: './panel.html',
   styleUrl: './panel.css',
 })
-export class Panel {
+export class Panel implements OnInit {
   protected readonly auth = inject(Autenticacion);
   protected readonly directorio = inject(Directorio);
   private readonly citas = inject(Citas);
   private readonly avisos = inject(Avisos);
+  private readonly tiempoReal = inject(TiempoRealService);
+  private readonly destroyRef = inject(DestroyRef);
 
   private readonly hoy = new Date().toISOString().split('T')[0];
+  private readonly urlWss = 'wss://tu-backend.com/ws/citas';
 
-  protected readonly esAdmin = computed(() => this.auth.sesion()?.tipoUsuario === 'ADMIN');
+  protected readonly estadoSocket = signal<'conectado' | 'reconectando' | 'desconectado' | 'error'>(
+    'desconectado',
+  );
+  protected readonly ultimoEvento = signal<EventoTiempoReal | null>(null);
+
+  protected readonly esAdmin = this.auth.esAdmin;
   protected readonly cabina = computed(() =>
     this.directorio.cabinaDe(this.auth.sesion()?.cabinaId),
   );
@@ -40,8 +51,20 @@ export class Panel {
       .reduce((s, c) => s + c.total, 0),
   );
 
-  // Notas de piel (tabla cliente_cosmetologo): borrador mientras se escribe
   private readonly borradores = signal<Record<number, string>>({});
+
+  ngOnInit(): void {
+    this.tiempoReal.estado$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((estado) => {
+      this.estadoSocket.set(estado);
+    });
+
+    this.tiempoReal.eventos$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((evento) => {
+      this.ultimoEvento.set(evento);
+      this.avisos.mostrar('🔄 Actualización recibida en tiempo real');
+    });
+
+    this.tiempoReal.conectar(this.urlWss);
+  }
 
   notaActual(clienteId: number): string {
     return this.borradores()[clienteId] ?? this.directorio.notaDe(clienteId);

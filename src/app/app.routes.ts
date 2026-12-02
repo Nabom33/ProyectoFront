@@ -8,7 +8,6 @@ import { Panel } from './paginas/panel/panel';
 import { Reservar } from './paginas/reservar/reservar';
 import { Servicios } from './paginas/servicios/servicios';
 export const routes: Routes = [
-  // Públicas
   { path: '', component: Inicio, title: 'Mapache Glam | Inicio' },
   { path: 'servicios', component: Servicios, title: 'Mapache Glam | Servicios' },
   { path: 'equipo', component: Equipo, title: 'Mapache Glam | Nuestro equipo' },
@@ -19,7 +18,6 @@ export const routes: Routes = [
     title: 'Mapache Glam | Iniciar sesión',
   },
 
-  // Zona de clientes
   {
     path: 'reservar',
     component: Reservar,
@@ -33,12 +31,19 @@ export const routes: Routes = [
     title: 'Mapache Glam | Mi cuenta',
   },
 
-  // Zona del personal
   {
     path: 'panel',
     component: Panel,
     canActivate: [soloPersonal],
     title: 'Mapache Glam | Panel del equipo',
+  },
+  {
+    path: 'panel/metricas',
+    loadComponent: () => import('./paginas/panel/panel').then((m) => m.Panel),
+  },
+  {
+    path: 'aviso-privacidad',
+    loadComponent: () => import('./paginas/cuenta/cuenta').then((m) => m.Cuenta),
   },
 
   { path: '**', redirectTo: '' },

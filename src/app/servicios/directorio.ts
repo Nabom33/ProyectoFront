@@ -14,7 +14,7 @@ export class Directorio {
 
   readonly integrantes = signal<Integrante[]>([
     { id: 1, nombre: 'Valeria', apellidos: 'Núñez', email: 'valeria@mapacheglam.com', tipoUsuario: 'ADMIN', cabinaId: 1, especialidad: 'Dirección y asesoría de skincare', bio: 'Fundadora de Mapache Glam. Le apasiona que cada persona conozca su piel.', emoji: '👑' },
-    { id: 2, nombre: 'Sofía', apellidos: 'Ramírez', email: 'sofia@mapacheglam.com', tipoUsuario: 'COSMETOLOGA', cabinaId: 1, especialidad: 'Limpiezas faciales profundas', bio: 'Manos suaves y mucha paciencia. Experta en piel sensible.', emoji: '🌸' },
+    { id: 2, nombre: 'Sofía', apellidos: 'Ramírez', email: 'sofia@mapacheglam.com', tipoUsuario: 'ADMIN', cabinaId: 1, especialidad: 'Limpiezas faciales profundas', bio: 'Manos suaves y mucha paciencia. Experta en piel sensible.', emoji: '🌸' },
     { id: 3, nombre: 'Camila', apellidos: 'Torres', email: 'camila@mapacheglam.com', tipoUsuario: 'COSMETOLOGA', cabinaId: 2, especialidad: 'Tratamientos antiacné y antimanchas', bio: 'Si hay un brote que resolver, ella tiene el protocolo.', emoji: '🧴' },
     { id: 4, nombre: 'Regina', apellidos: 'Díaz', email: 'regina@mapacheglam.com', tipoUsuario: 'COSMETOLOGA', cabinaId: 2, especialidad: 'Mascarillas y masaje facial', bio: 'Convierte cada cita en un momento de spa.', emoji: '💆‍♀️' },
   ]);
